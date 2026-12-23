@@ -1666,57 +1666,112 @@
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
 
-                // Mendukung response berupa array langsung atau objek { bookings: [...], data: [...], expenses: [...] }
-                const rows = Array.isArray(data) ? data : (data.bookings || data.data || []);
+                // Simpan sampel mentah untuk inspeksi di console browser (F12)
+                console.log('Response asli Google Sheets:', data);
+
+                // Mendukung response berupa array langsung atau objek { bookings: [...], data: [...], values: [...] }
+                let rows = Array.isArray(data)
+                    ? data
+                    : (data.bookings || data.data || data.values || data.rows || []);
+
+                // Jika response berupa array of arrays (baris pertama adalah header)
+                if (Array.isArray(rows) && rows.length > 1 && Array.isArray(rows[0])) {
+                    const headers = rows[0].map(h => String(h || '').trim());
+                    rows = rows.slice(1).map(arr => {
+                        const obj = {};
+                        headers.forEach((h, idx) => { obj[h] = arr[idx]; });
+                        return obj;
+                    });
+                }
+
+                // Helper cari nilai berdasarkan banyak kemungkinan nama kolom (case-insensitive)
+                const pick = (obj, keys, fallback = '') => {
+                    if (!obj || typeof obj !== 'object') return fallback;
+                    const lowerMap = {};
+                    Object.keys(obj).forEach(k => { lowerMap[k.trim().toLowerCase()] = obj[k]; });
+                    for (const key of keys) {
+                        const k = key.toLowerCase();
+                        if (lowerMap[k] !== undefined && lowerMap[k] !== null && lowerMap[k] !== '') {
+                            return lowerMap[k];
+                        }
+                    }
+        // Sinkronisasi langsung dari Google Apps Script Web App URL (sesuai Code.gs Anda)
+        async function syncFromGoogleSheets() {
+            const btn = document.getElementById('syncBtn');
+            const originalHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menyinkronkan...</span>`;
+                lucide.createIcons();
+            }
+
+            try {
+                const res = await fetch(GOOGLE_SCRIPT_URL, { method: 'GET' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+
+                // Membaca struktur JSON persis dari Code.gs Anda: { status: "ok", rooms: [...], activeBookings: [...] }
+                // Juga mendukung jika nanti Anda menambahkan action=get_all / field allBookings
+                const rows = Array.isArray(data)
+                    ? data
+                    : (data.allBookings || data.activeBookings || data.bookings || data.data || []);
 
                 if (Array.isArray(rows) && rows.length > 0) {
                     bookings = rows.map((r, i) => {
-                        const total = parseNumber(r.total ?? r.Total ?? r['Total Tagihan'] ?? r[10]);
-                        const dibayar = parseNumber(r.dibayar ?? r.Dibayar ?? r.dp ?? r[11]);
-                        const sisaRaw = r.sisa ?? r.Sisa ?? r[12];
-                        const sisa = sisaRaw !== undefined && sisaRaw !== '' ? parseNumber(sisaRaw) : Math.max(0, total - dibayar);
+                        const total = parseNumber(r.total_bayar ?? r.total ?? r.Total ?? 0);
+                        const statusRaw = String(r.status_pesanan ?? r.status_booking ?? r.status ?? 'WAITING FOR CONFIRMATION').toUpperCase();
+                        const isCancelled = statusRaw === 'CANCELLED' || statusRaw === 'CANCEL' || statusRaw === 'BATAL';
+                        const isPaidStatus = ['CONFIRMED', 'CHECK IN', 'CHECK OUT', 'PAID', 'LUNAS'].includes(statusRaw);
+                        const dibayar = isCancelled ? 0 : (isPaidStatus ? total : parseNumber(r.dibayar ?? r.dp ?? 0));
+                        const sisa = Math.max(0, total - dibayar);
+
+                        // Normalisasi status untuk klasifikasi tutup buku
+                        let statusLabel = statusRaw;
+                        if (statusRaw === 'WAITING FOR PAYMENT' || statusRaw === 'WAITING FOR CONFIRMATION') {
+                            statusLabel = 'Booking';
+                        } else if (statusRaw === 'CHECK IN') {
+                            statusLabel = 'Checked-In';
+                        } else if (statusRaw === 'CHECK OUT') {
+                            statusLabel = 'Checked-Out';
+                        } else if (statusRaw === 'CONFIRMED') {
+                            statusLabel = 'Confirmed';
+                        } else if (statusRaw === 'CANCELLED') {
+                            statusLabel = 'Cancelled';
+                        }
+
+                        const ketParts = [];
+                        if (r.kode_pesanan) ketParts.push(r.kode_pesanan);
+                        if (r.nomor_kamar) ketParts.push(`Kamar ${r.nomor_kamar}`);
+                        if (r.kasir) ketParts.push(`Kasir: ${r.kasir}`);
+
                         return {
-                            no: r.no ?? r.No ?? r[0] ?? (i + 1),
-                            tglBooking: String(r.tglBooking ?? r['Tgl Booking'] ?? r.tanggal ?? r[1] ?? '').replace('T', ' ').slice(0, 16),
-                            namaTamu: r.namaTamu ?? r['Nama Tamu'] ?? r.nama ?? r[2] ?? 'Tamu',
-                            noHp: String(r.noHp ?? r['No HP'] ?? r.hp ?? r[3] ?? ''),
-                            tipeKamar: r.tipeKamar ?? r['Tipe Kamar'] ?? r.kamar ?? r[4] ?? 'Standard',
-                            checkIn: String(r.checkIn ?? r['Check-in'] ?? r['Check-In'] ?? r[5] ?? '').slice(0, 10),
-                            checkOut: String(r.checkOut ?? r['Check-out'] ?? r['Check-Out'] ?? r[6] ?? '').slice(0, 10),
-                            malam: parseNumber(r.malam ?? r.Malam ?? r[7]) || 1,
-                            hargaMalam: parseNumber(r.hargaMalam ?? r['Harga/Malam'] ?? r[8]),
-                            extra: parseNumber(r.extra ?? r.Extra ?? r[9]),
+                            no: i + 1,
+                            tglBooking: String(r.waktu_pesan ?? r.tglBooking ?? r.tgl_checkin ?? '').replace('T', ' ').slice(0, 16),
+                            namaTamu: r.nama_tamu ?? r.nama_pemesan ?? r.namaTamu ?? r.kode_pesanan ?? 'Tamu',
+                            noHp: String(r.no_hp_tamu ?? r.no_hp_pemesan ?? r.noHp ?? ''),
+                            tipeKamar: r.nama_kamar ?? (r.nomor_kamar ? `Kamar ${r.nomor_kamar}` : (r.tipeKamar ?? 'Standard')),
+                            checkIn: String(r.tgl_checkin ?? r.checkIn ?? '').slice(0, 10),
+                            checkOut: String(r.tgl_checkout ?? r.checkOut ?? '').slice(0, 10),
+                            malam: parseNumber(r.malam) || 1,
+                            hargaMalam: parseNumber(r.tarif_per_malam ?? r.hargaMalam ?? 0),
+                            extra: parseNumber(r.extra ?? 0),
                             total,
                             dibayar,
                             sisa,
-                            metodeBayar: r.metodeBayar ?? r['Metode Bayar'] ?? r.metode ?? r[13] ?? 'Cash Wisma',
-                            status: r.status ?? r.Status ?? r[14] ?? (sisa === 0 ? 'Paid' : (dibayar > 0 ? 'Confirmed' : 'Booking')),
-                            keterangan: r.keterangan ?? r.Keterangan ?? r[15] ?? ''
+                            metodeBayar: r.metode_pembayaran ?? r.metodeBayar ?? 'Cash Wisma',
+                            status: statusLabel,
+                            keterangan: ketParts.join(' • ') || (r.keterangan ?? '')
                         };
                     });
 
-                    // Jika endpoint juga mengembalikan data pengeluaran
-                    if (Array.isArray(data.expenses) && data.expenses.length > 0) {
-                        expenses = data.expenses.map((e, idx) => ({
-                            id: e.id || (Date.now() + idx),
-                            tanggal: String(e.tanggal || e.Tanggal || '').slice(0, 10),
-                            nama: e.nama || e['Nama Pengeluaran'] || 'Item',
-                            qty: parseNumber(e.qty || e.Qty) || 1,
-                            satuan: e.satuan || 'pcs',
-                            hargaSatuan: parseNumber(e.hargaSatuan || e['Harga Satuan']),
-                            total: parseNumber(e.total || e['Harga Total']),
-                            sumber: e.sumber || e['Sumber Dana'] || 'Cash Wisma'
-                        }));
-                    }
-
                     refreshAll();
-                    showToast(`Sinkronisasi berhasil! ${bookings.length} data booking dimuat.`);
+                    showToast(`Sinkronisasi berhasil! ${bookings.length} data booking dimuat dari Code.gs.`);
                 } else {
-                    showToast('Koneksi berhasil, namun tidak ada baris data baru yang ditemukan.');
+                    showToast('Koneksi berhasil, tetapi belum ada baris data di activeBookings.');
                 }
             } catch (err) {
                 console.error('Sync error:', err);
-                showToast('Gagal sinkronisasi dari Google Sheets. Pastikan Web App di-deploy "Anyone" & mengembalikan JSON.');
+                showToast('Gagal sinkronisasi dari Google Sheets. Pastikan Web App di-deploy "Anyone".');
             } finally {
                 if (btn) {
                     btn.disabled = false;
