@@ -1645,35 +1645,35 @@
             closeModal('addModal');
             refreshAll();
             showToast('Booking baru berhasil ditambahkan!');
-        });
-
-        function parseNumber(val) {
-            return Number(String(val || '').replace(/[^0-9-]/g, '')) || 0;
-        }
-
-        // Sinkronisasi langsung dari Google Apps Script Web App URL (sesuai Code.gs Anda)
-        async function syncFromGoogleSheets() {
-            const btn = document.getElementById('syncBtn');
-            const originalHtml = btn ? btn.innerHTML : '';
-            if (btn) {
-                btn.disabled = true;
-                btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menyinkronkan...</span>`;
-                lucide.createIcons();
-            }
-
-            try {
-                const res = await fetch(GOOGLE_SCRIPT_URL, { method: 'GET' });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const data = await res.json();
-
-                // Membaca struktur JSON persis dari Code.gs Anda: { status: "ok", rooms: [...], activeBookings: [...] }
-                // Juga mendukung jika nanti Anda menambahkan action=get_all / field allBookings
+                // Membaca struktur JSON persis dari Code.gs Anda tanpa perlu mengubah Code.gs:
+                // 1) Ambil daftar activeBookings dari doGet()
                 const rows = Array.isArray(data)
                     ? data
                     : (data.allBookings || data.activeBookings || data.bookings || data.data || []);
 
                 if (Array.isArray(rows) && rows.length > 0) {
-                    bookings = rows.map((r, i) => {
+                    // 2) Jika baris dari activeBookings belum memiliki total_bayar / metode_pembayaran,
+                    //    ambil detail lengkapnya menggunakan endpoint bawaan ?action=get_invoice&q=KODE_PESANAN
+                    const detailedRows = await Promise.all(rows.map(async (r) => {
+                        if (r.total_bayar !== undefined && r.metode_pembayaran !== undefined) {
+                            return r;
+                        }
+                        const kode = String(r.kode_pesanan || r.no_invoice || '').trim();
+                        if (!kode) return r;
+                        try {
+                            const invRes = await fetch(`${GOOGLE_SCRIPT_URL}?action=get_invoice&q=${encodeURIComponent(kode)}`);
+                            if (!invRes.ok) return r;
+                            const invData = await invRes.json();
+                            if (invData && invData.status === 'ok' && invData.invoice) {
+                                return { ...r, ...invData.invoice };
+                            }
+                        } catch (e) {
+                            // Abaikan jika gagal mengambil satu invoice, tetap gunakan data dasar
+                        }
+                        return r;
+                    }));
+
+                    bookings = detailedRows.map((r, i) => {
                         const total = parseNumber(r.total_bayar ?? r.total ?? r.Total ?? 0);
                         const statusRaw = String(r.status_pesanan ?? r.status_booking ?? r.status ?? 'WAITING FOR CONFIRMATION').toUpperCase();
                         const isCancelled = statusRaw === 'CANCELLED' || statusRaw === 'CANCEL' || statusRaw === 'BATAL';
