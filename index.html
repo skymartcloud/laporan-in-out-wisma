@@ -1651,50 +1651,6 @@
             return Number(String(val || '').replace(/[^0-9-]/g, '')) || 0;
         }
 
-        // Sinkronisasi langsung dari Google Apps Script Web App URL
-        async function syncFromGoogleSheets() {
-            const btn = document.getElementById('syncBtn');
-            const originalHtml = btn ? btn.innerHTML : '';
-            if (btn) {
-                btn.disabled = true;
-                btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menyinkronkan...</span>`;
-                lucide.createIcons();
-            }
-
-            try {
-                const res = await fetch(GOOGLE_SCRIPT_URL, { method: 'GET' });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const data = await res.json();
-
-                // Simpan sampel mentah untuk inspeksi di console browser (F12)
-                console.log('Response asli Google Sheets:', data);
-
-                // Mendukung response berupa array langsung atau objek { bookings: [...], data: [...], values: [...] }
-                let rows = Array.isArray(data)
-                    ? data
-                    : (data.bookings || data.data || data.values || data.rows || []);
-
-                // Jika response berupa array of arrays (baris pertama adalah header)
-                if (Array.isArray(rows) && rows.length > 1 && Array.isArray(rows[0])) {
-                    const headers = rows[0].map(h => String(h || '').trim());
-                    rows = rows.slice(1).map(arr => {
-                        const obj = {};
-                        headers.forEach((h, idx) => { obj[h] = arr[idx]; });
-                        return obj;
-                    });
-                }
-
-                // Helper cari nilai berdasarkan banyak kemungkinan nama kolom (case-insensitive)
-                const pick = (obj, keys, fallback = '') => {
-                    if (!obj || typeof obj !== 'object') return fallback;
-                    const lowerMap = {};
-                    Object.keys(obj).forEach(k => { lowerMap[k.trim().toLowerCase()] = obj[k]; });
-                    for (const key of keys) {
-                        const k = key.toLowerCase();
-                        if (lowerMap[k] !== undefined && lowerMap[k] !== null && lowerMap[k] !== '') {
-                            return lowerMap[k];
-                        }
-                    }
         // Sinkronisasi langsung dari Google Apps Script Web App URL (sesuai Code.gs Anda)
         async function syncFromGoogleSheets() {
             const btn = document.getElementById('syncBtn');
