@@ -54,15 +54,20 @@
     }
     .header h1 { font-size: 1.35rem; color: var(--text); }
     .header p { font-size: 0.875rem; color: var(--muted); }
-    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    .live-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
 
     /* Main Tabs */
-    .main-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
+    .main-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
     .tab-btn {
       padding: 10px 18px;
       border: 1px solid var(--border);
@@ -72,7 +77,6 @@
       font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.15s;
     }
     .tab-btn:hover { background: #f8fafc; color: var(--text); }
     .tab-btn.active {
@@ -101,7 +105,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .sub-tab-btn:hover { background: #e2e8f0; color: var(--text); }
     .sub-tab-btn.active {
       background: var(--primary-light);
       color: var(--primary);
@@ -120,23 +123,14 @@
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.15s;
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
     .btn:hover { background: #f1f5f9; }
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary:hover { background: var(--primary-hover); }
-    .btn-danger {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border-color: #fecaca;
-    }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
     .btn-danger:hover { background: #fee2e2; }
 
     /* Filter Bar */
@@ -178,6 +172,7 @@
       margin-top: 12px;
       padding-top: 12px;
       border-top: 1px dashed var(--border);
+      align-items: center;
     }
     .preset-btn {
       font-size: 0.78rem;
@@ -188,7 +183,7 @@
       color: var(--text);
       cursor: pointer;
     }
-    .preset-btn:hover, .preset-btn.active {
+    .preset-btn.active {
       background: var(--primary-light);
       border-color: var(--primary);
       color: var(--primary);
@@ -206,15 +201,7 @@
       gap: 8px;
     }
 
-    .section-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin: 18px 0 10px;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .section-title { font-size: 0.95rem; font-weight: 700; margin: 18px 0 10px; color: var(--text); }
 
     /* Summary Cards */
     .kpi-grid {
@@ -230,9 +217,7 @@
       box-shadow: var(--shadow);
       border-top: 4px solid var(--primary);
       cursor: pointer;
-      transition: transform 0.12s;
     }
-    .kpi-card:hover { transform: translateY(-2px); }
     .kpi-card .label { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
     .kpi-card .value { font-size: 1.45rem; font-weight: 800; margin: 4px 0 2px; color: var(--text); }
     .kpi-card .sub { font-size: 0.76rem; color: var(--muted); }
@@ -246,7 +231,6 @@
       font-weight: 700;
       display: inline-block;
     }
-
     .kpi-cash { border-top-color: var(--cash); }
     .kpi-dana { border-top-color: var(--dana); }
     .kpi-gopay { border-top-color: var(--gopay); }
@@ -267,13 +251,10 @@
       box-shadow: var(--shadow);
       border-left: 4px solid var(--muted);
       cursor: pointer;
-      transition: transform 0.12s;
     }
-    .status-card:hover { transform: translateY(-2px); }
-    .status-card .s-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; color: var(--muted); }
+    .status-card .s-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
     .status-card .s-count { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
     .status-card .s-amount { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-top: 2px; }
-
     .st-checkin { border-left-color: var(--info); }
     .st-checkout { border-left-color: var(--cash); }
     .st-confirmed { border-left-color: var(--primary); }
@@ -299,12 +280,7 @@
       gap: 10px;
     }
     .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-      min-width: 900px;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 900px; }
     thead th {
       background: #f8fafc;
       color: var(--muted);
@@ -314,11 +290,7 @@
       border-bottom: 2px solid var(--border);
       white-space: nowrap;
     }
-    tbody td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
+    tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     tbody tr:hover { background: #f8fafc; }
     .text-right { text-align: right; }
     .text-center { text-align: center; }
@@ -348,6 +320,7 @@
     .b-waitconf { background: #ede9fe; color: #6d28d9; }
     .b-cancelled { background: #fee2e2; color: #b91c1c; }
     .b-other { background: #e2e8f0; color: #475569; }
+    .b-saved { background: #dcfce7; color: #15803d; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
 
     .method-pill {
       font-size: 0.75rem;
@@ -370,13 +343,59 @@
       gap: 12px;
     }
 
-    @media print {
-      body { background: #fff; padding: 0; }
-      .header-actions, .main-tabs, .sub-tabs, .filter-card, #syncStatus, .no-print { display: none !important; }
-      .header, .kpi-card, .status-card, .table-card { box-shadow: none; border: 1px solid #cbd5e1; }
-      .table-wrap { overflow: visible; }
-      table { min-width: 100%; font-size: 0.75rem; }
+    /* Centered Modal Overlay */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
     }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      text-align: center;
+    }
+    .modal-card h3 { font-size: 1.12rem; margin-bottom: 8px; color: var(--text); }
+    .modal-card p { font-size: 0.86rem; color: var(--muted); margin-bottom: 14px; }
+    .modal-card input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .modal-card input.reason-input { text-align: left; }
+    .modal-error { color: var(--danger); font-size: 0.82rem; font-weight: 700; margin-bottom: 10px; min-height: 18px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: center; }
+
+    .toast-center {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #0f766e;
+      color: #fff;
+      padding: 16px 26px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.3);
+      z-index: 10000;
+      display: none;
+      text-align: center;
+    }
+    .toast-center.show { display: block; }
   </style>
 </head>
 <body>
@@ -385,10 +404,11 @@
     <div class="header">
       <div>
         <h1>Laporan Tamu Inap & Outcome Report Wisma</h1>
-        <p id="periodSubtitle">Menampilkan semua periode data dari Google Sheets (DATA_BOOKING & OUTCOME_REPORT)</p>
+        <p id="periodSubtitle">Sinkronisasi terpusat lintas komputer via Google Sheets</p>
       </div>
       <div class="header-actions">
-        <button class="btn btn-primary" onclick="loadData()">🔄 Refresh Data</button>
+        <span class="live-pill" id="autoSyncBadge">Auto-Sync: 30s</span>
+        <button class="btn btn-primary" onclick="loadData(true)">🔄 Refresh Data</button>
         <label class="btn" style="cursor:pointer;">
           📂 Upload CSV Booking
           <input type="file" id="csvFileInput" accept=".csv" style="display:none;" onchange="handleCSVUpload(event)" />
@@ -404,7 +424,7 @@
     </div>
 
     <div id="syncStatus">
-      <span id="statusMessage">Memuat data dari Apps Script...</span>
+      <span id="statusMessage">Memuat data dari Google Apps Script...</span>
       <span id="lastUpdated"></span>
     </div>
 
@@ -467,7 +487,7 @@
         </div>
       </div>
 
-      <div class="section-title">💰 Total Saldo Bersih & Pembagian Metode Pembayaran (Otomatis Terpotong Pengeluaran)</div>
+      <div class="section-title">💰 Total Saldo Bersih & Pembagian Metode Pembayaran</div>
       <div class="kpi-grid">
         <div class="kpi-card" onclick="quickMethodFilter('ALL')">
           <div class="label">TOTAL SALDO BERSIH (NON-CANCELLED)</div>
@@ -540,7 +560,7 @@
           <strong>Daftar Tamu Menginap & Periode Malam</strong>
           <div style="display:flex; gap:10px; align-items:center;">
             <span style="font-size:0.82rem; color:var(--muted);" id="tableCountInfo">Menampilkan 0 baris</span>
-            <button class="btn no-print" onclick="exportFilteredCSV()">⬇️ Export CSV</button>
+            <button class="btn" onclick="exportFilteredCSV()">⬇️ Export CSV</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -582,21 +602,21 @@
           <div class="table-toolbar">
             <div>
               <strong>Form Input Pengeluaran Wisma</strong>
-              <div style="font-size:0.78rem; color:var(--muted);">Setiap sumber dana yang dipilih akan otomatis memotong saldo di tab Laporan Tamu Inap.</div>
+              <div style="font-size:0.78rem; color:var(--muted);">Klik ✕ pada pengeluaran yang sudah tersimpan untuk menghapusnya dari All-Time & Sheet (PIN 2486 + alasan).</div>
             </div>
             <button class="btn" onclick="addOutcomeInputRow()">➕ Tambah Baris</button>
           </div>
           <div class="table-wrap">
-            <table style="min-width: 820px;">
+            <table style="min-width: 860px;">
               <thead>
                 <tr>
                   <th style="width:155px;">Tanggal Pengeluaran</th>
                   <th>Nama Pengeluaran</th>
-                  <th style="width:95px;">Jumlah</th>
-                  <th style="width:145px;">Harga Satuan (Rp)</th>
-                  <th style="width:155px;" class="text-right">Harga Total</th>
-                  <th style="width:220px;">Sumber Dana</th>
-                  <th style="width:70px;" class="text-center">Aksi</th>
+                  <th style="width:90px;">Jumlah</th>
+                  <th style="width:140px;">Harga Satuan (Rp)</th>
+                  <th style="width:150px;" class="text-right">Harga Total</th>
+                  <th style="width:215px;">Sumber Dana</th>
+                  <th style="width:110px;" class="text-center">Status / Aksi</th>
                 </tr>
               </thead>
               <tbody id="outcomeInputBody"></tbody>
@@ -604,11 +624,11 @@
           </div>
           <div class="input-footer">
             <div>
-              <span style="font-size:0.82rem; color:var(--muted);">Total Pengeluaran pada Form:</span>
+              <span style="font-size:0.82rem; color:var(--muted);">Total Draft Belum Tersimpan:</span>
               <strong id="outcomeFormTotal" style="font-size:1.15rem; color:var(--danger); margin-left:8px;">Rp 0</strong>
             </div>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button class="btn" onclick="resetOutcomeForm()">↺ Reset Form</button>
+              <button class="btn" onclick="resetDraftOutcomeForm()">↺ Reset Draft</button>
               <button class="btn btn-primary" id="btnSaveOutcome" onclick="saveOutcomeInputToSheet()">💾 Simpan ke Sheet</button>
             </div>
           </div>
@@ -649,7 +669,7 @@
           <div class="presets">
             <button class="preset-btn" onclick="clearOutcomeFilters()">Semua Riwayat</button>
             <button class="preset-btn" onclick="setOutcomeToday()">Hari Ini</button>
-            <button class="btn btn-primary" style="margin-left:auto;" onclick="syncAllOutcomeToSheet()">💾 Simpan ke Sheet</button>
+            <button class="btn btn-primary" style="margin-left:auto;" onclick="loadData(true)">🔄 Sinkronkan Sheet</button>
             <button class="btn" onclick="exportOutcomeCSV()">⬇️ Export CSV</button>
           </div>
         </div>
@@ -660,22 +680,10 @@
             <div class="value" id="outAllTotal" style="color:var(--danger);">Rp 0</div>
             <div class="sub" id="outAllCount">0 transaksi pengeluaran</div>
           </div>
-          <div class="kpi-card kpi-cash">
-            <div class="label">DARI RESEPSIONIS WISMA</div>
-            <div class="value" id="outAllResep">Rp 0</div>
-          </div>
-          <div class="kpi-card kpi-dana">
-            <div class="label">DARI DANA</div>
-            <div class="value" id="outAllDana">Rp 0</div>
-          </div>
-          <div class="kpi-card kpi-gopay">
-            <div class="label">DARI GOPAY</div>
-            <div class="value" id="outAllGopay">Rp 0</div>
-          </div>
-          <div class="kpi-card kpi-bsi">
-            <div class="label">DARI BSI</div>
-            <div class="value" id="outAllBsi">Rp 0</div>
-          </div>
+          <div class="kpi-card kpi-cash"><div class="label">DARI RESEPSIONIS WISMA</div><div class="value" id="outAllResep">Rp 0</div></div>
+          <div class="kpi-card kpi-dana"><div class="label">DARI DANA</div><div class="value" id="outAllDana">Rp 0</div></div>
+          <div class="kpi-card kpi-gopay"><div class="label">DARI GOPAY</div><div class="value" id="outAllGopay">Rp 0</div></div>
+          <div class="kpi-card kpi-bsi"><div class="label">DARI BSI</div><div class="value" id="outAllBsi">Rp 0</div></div>
         </div>
 
         <div class="table-card">
@@ -684,7 +692,7 @@
             <span style="font-size:0.82rem; color:var(--muted);" id="outcomeTableCount">Menampilkan 0 baris</span>
           </div>
           <div class="table-wrap">
-            <table style="min-width: 820px;">
+            <table style="min-width: 860px;">
               <thead>
                 <tr>
                   <th>No</th>
@@ -695,10 +703,11 @@
                   <th class="text-right">Harga Total</th>
                   <th>Sumber Dana</th>
                   <th>Waktu Input</th>
+                  <th class="text-center">Aksi</th>
                 </tr>
               </thead>
               <tbody id="outcomeAllTimeBody">
-                <tr><td colspan="8" class="text-center" style="padding:28px; color:var(--muted);">Belum ada data pengeluaran.</td></tr>
+                <tr><td colspan="9" class="text-center" style="padding:28px; color:var(--muted);">Belum ada data pengeluaran.</td></tr>
               </tbody>
             </table>
           </div>
@@ -707,15 +716,36 @@
     </div>
   </div>
 
+  <!-- Centered PIN & Reason Modal -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal-card">
+      <h3>🔒 Konfirmasi Hapus Pengeluaran</h3>
+      <p id="pinModalDesc">Masukkan PIN 4 digit untuk menghapus data pengeluaran ini dari All-Time & Sheet.</p>
+      <input type="password" id="pinInput" maxlength="4" placeholder="PIN (4 digit)" autocomplete="off" />
+      <input type="text" id="deleteReasonInput" class="reason-input" placeholder="Wajib isi alasan penghapusan..." />
+      <div class="modal-error" id="pinModalError"></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closePinModal()">Batal</button>
+        <button class="btn btn-danger" id="btnConfirmDelete" onclick="confirmDeleteWithPin()">Hapus Permanen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Centered Success Toast -->
+  <div class="toast-center" id="centerToast">✅ Berhasil membuat pengeluaran</div>
+
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby7c7D8IjPeSgBtFvG3nu7gqR9TRg8V3syQNThGItSsukeym4YPDMFLIeP3dlNrOq3fCg/exec";
-    const LOCAL_PENDING_KEY = "wisma_pending_outcomes_v1";
+    const REQUIRED_PIN = "2486";
+    const AUTO_SYNC_MS = 30000; // 30 detik lintas komputer
 
     let rawData = [];
     let filteredData = [];
     let outcomeData = [];
     let filteredOutcomeData = [];
-    let outcomeRowCounter = 0;
+    let recentlySavedOutcomes = []; // Muncul di Input Outcome dengan tombol X terhubung ke All-Time
+    let draftRowCounter = 0;
+    let pendingDeleteId = null;
 
     const formatRupiah = (num) => "Rp " + Math.round(num || 0).toLocaleString("id-ID");
 
@@ -724,6 +754,14 @@
       const m = String(date.getMonth() + 1).padStart(2, "0");
       const d = String(date.getDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
+    }
+
+    function showCenterToast(msg) {
+      const el = document.getElementById("centerToast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
     }
 
     function normalizeMethod(raw) {
@@ -735,8 +773,7 @@
     }
 
     function getMethodLabel(code) {
-      if (code === "RESEPSIONIS") return "Khusus Resepsionis Wisma";
-      return code;
+      return code === "RESEPSIONIS" ? "Khusus Resepsionis Wisma" : code;
     }
 
     function normalizeStatus(raw) {
@@ -744,7 +781,7 @@
       if (s.includes("CHECKED OUT") || s === "CHECK OUT" || s === "CHECKOUT") return "CHECK OUT";
       if (s.includes("CHECKED IN") || s === "CHECK IN" || s === "CHECKIN") return "CHECK IN";
       if (s.includes("CONFIRMED") && !s.includes("WAITING")) return "CONFIRMED";
-      if (s.includes("WAITING FOR PAYMENT") || s.includes("WAIT PAYMENT")) return "WAITING FOR PAYMENT";
+      if (s.includes("WAITING FOR PAYMENT") || s === "WAIT PAYMENT") return "WAITING FOR PAYMENT";
       if (s.includes("WAITING FOR CONFIRMATION") || s.includes("WAITING CONFIRMATION")) return "WAITING FOR CONFIRMATION";
       if (s.includes("CANCEL")) return "CANCELLED";
       return s || "LAINNYA";
@@ -806,7 +843,6 @@
       };
     }
 
-    /* ================= TABS ================= */
     function switchMainTab(panelId, btn) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
@@ -821,7 +857,6 @@
       document.getElementById(panelId).classList.add("active");
     }
 
-    /* ================= FETCH DATA ================= */
     function fetchJsonp(url) {
       return new Promise((resolve, reject) => {
         const cbName = "wismaCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
@@ -837,23 +872,20 @@
           if (script.parentNode) script.parentNode.removeChild(script);
         }
 
-        window[cbName] = (data) => {
-          cleanup();
-          resolve(data);
-        };
-
+        window[cbName] = (data) => { cleanup(); resolve(data); };
         script.src = `${url}${url.includes("?") ? "&" : "?"}callback=${cbName}&_t=${Date.now()}`;
-        script.onerror = () => {
-          cleanup();
-          reject(new Error("Gagal memuat JSONP dari Apps Script"));
-        };
+        script.onerror = () => { cleanup(); reject(new Error("Gagal memuat JSONP dari Apps Script")); };
         document.body.appendChild(script);
       });
     }
 
-    async function loadData() {
+    let isFetching = false;
+    async function loadData(showLoadingText = false) {
+      if (isFetching) return;
+      isFetching = true;
       const statusEl = document.getElementById("statusMessage");
-      statusEl.textContent = "⏳ Mengambil data terbaru dari Google Apps Script...";
+      if (showLoadingText) statusEl.textContent = "⏳ Sinkronisasi data lintas komputer dari Google Sheets...";
+
       try {
         let data;
         try {
@@ -865,35 +897,27 @@
         }
 
         const rows = Array.isArray(data) ? data : (data.rows || []);
-        const outcomes = Array.isArray(data.outcomes) ? data.outcomes : [];
+        const outcomes = Array.isArray(data.outcomes) ? data.outcomes.map(mapOutcome) : [];
 
         rawData = rows.map(mapRecord);
-        const pending = getPendingOutcomes();
-        outcomeData = outcomes.map(mapOutcome).concat(pending);
+        outcomeData = outcomes;
 
-        statusEl.textContent = `✅ Terhubung (${rawData.length} booking • ${outcomeData.length} pengeluaran${pending.length ? ` • ${pending.length} belum tersinkron` : ""}).`;
-        document.getElementById("lastUpdated").textContent = "Diperbarui: " + new Date().toLocaleTimeString("id-ID");
+        // Sinkronkan daftar baru di Input Outcome dengan data server (jika dihapus di PC lain, ikut hilang)
+        const serverIds = new Set(outcomeData.map(o => o.id));
+        recentlySavedOutcomes = recentlySavedOutcomes.filter(o => serverIds.has(o.id));
+
+        statusEl.textContent = `✅ Terhubung (${rawData.length} booking • ${outcomeData.length} pengeluaran aktif).`;
+        document.getElementById("lastUpdated").textContent = "Sync: " + new Date().toLocaleTimeString("id-ID");
+
         applyFilters();
         applyOutcomeFilters();
+        renderOutcomeInputTable();
       } catch (err) {
-        const pending = getPendingOutcomes();
-        outcomeData = pending;
-        statusEl.innerHTML = `⚠️ Gagal memuat dari Apps Script (${err.message}). Gunakan tombol <b>Upload CSV Booking</b> bila perlu.`;
-        applyOutcomeFilters();
+        statusEl.innerHTML = `⚠️ Gagal sinkronisasi (${err.message}).`;
         console.error(err);
+      } finally {
+        isFetching = false;
       }
-    }
-
-    function getPendingOutcomes() {
-      try {
-        return JSON.parse(localStorage.getItem(LOCAL_PENDING_KEY) || "[]").map(mapOutcome);
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function setPendingOutcomes(arr) {
-      localStorage.setItem(LOCAL_PENDING_KEY, JSON.stringify(arr || []));
     }
 
     /* ================= CSV UPLOAD ================= */
@@ -912,9 +936,7 @@
           row.push(cell);
           if (row.some(c => c.trim() !== "")) rows.push(row);
           row = []; cell = "";
-        } else {
-          cell += ch;
-        }
+        } else { cell += ch; }
       }
       if (cell.length > 0 || row.length > 0) {
         row.push(cell);
@@ -936,45 +958,30 @@
       reader.onload = (e) => {
         rawData = parseCSV(e.target.result);
         document.getElementById("statusMessage").textContent = `✅ File CSV dimuat (${rawData.length} baris booking).`;
-        document.getElementById("lastUpdated").textContent = "File: " + file.name;
         applyFilters();
       };
       reader.readAsText(file);
     }
 
-    /* ================= FILTER & SUMMARY TAB 1 ================= */
+    /* ================= TAB 1: LAPORAN TAMU INAP ================= */
     function setPreset(type, btn) {
       document.querySelectorAll("#tab-inap .preset-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
-
       const startEl = document.getElementById("startDate");
       const endEl = document.getElementById("endDate");
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = now.getMonth();
+      const now = new Date(), y = now.getFullYear(), m = now.getMonth();
 
       if (type === "ALL") { startEl.value = ""; endEl.value = ""; }
       else if (type === "TODAY") { const t = toYMD(now); startEl.value = t; endEl.value = t; }
-      else if (type === "LAST7") {
-        const s = new Date(now); s.setDate(s.getDate() - 6);
-        startEl.value = toYMD(s); endEl.value = toYMD(now);
-      } else if (type === "THIS_MONTH") {
-        startEl.value = toYMD(new Date(y, m, 1)); endEl.value = toYMD(new Date(y, m + 1, 0));
-      } else if (type === "TB_15_24") {
-        startEl.value = toYMD(new Date(y, m, 15)); endEl.value = toYMD(new Date(y, m, 24));
-      } else if (type === "TB_25_04") {
-        startEl.value = toYMD(new Date(y, m, 25)); endEl.value = toYMD(new Date(y, m + 1, 4));
-      } else if (type === "TB_05_14") {
-        startEl.value = toYMD(new Date(y, m, 5)); endEl.value = toYMD(new Date(y, m, 14));
-      }
+      else if (type === "LAST7") { const s = new Date(now); s.setDate(s.getDate() - 6); startEl.value = toYMD(s); endEl.value = toYMD(now); }
+      else if (type === "THIS_MONTH") { startEl.value = toYMD(new Date(y, m, 1)); endEl.value = toYMD(new Date(y, m + 1, 0)); }
+      else if (type === "TB_15_24") { startEl.value = toYMD(new Date(y, m, 15)); endEl.value = toYMD(new Date(y, m, 24)); }
+      else if (type === "TB_25_04") { startEl.value = toYMD(new Date(y, m, 25)); endEl.value = toYMD(new Date(y, m + 1, 4)); }
+      else if (type === "TB_05_14") { startEl.value = toYMD(new Date(y, m, 5)); endEl.value = toYMD(new Date(y, m, 14)); }
       applyFilters();
     }
 
-    function quickMethodFilter(method) {
-      document.getElementById("methodFilter").value = method;
-      applyFilters();
-    }
-
+    function quickMethodFilter(method) { document.getElementById("methodFilter").value = method; applyFilters(); }
     function quickStatusFilter(status) {
       const sel = document.getElementById("statusFilter");
       sel.value = sel.value === status ? "ALL" : status;
@@ -988,13 +995,6 @@
       const methodFilter = document.getElementById("methodFilter").value;
       const statusFilter = document.getElementById("statusFilter").value;
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
-
-      const sub = document.getElementById("periodSubtitle");
-      if (startDate || endDate) {
-        sub.textContent = `Periode: ${startDate || "Awal"} s/d ${endDate || "Sekarang"} (Basis: ${basis.replace("_", " ")})`;
-      } else {
-        sub.textContent = "Menampilkan semua periode data dari Google Sheets (DATA_BOOKING & OUTCOME_REPORT)";
-      }
 
       const dateFiltered = rawData.filter(item => {
         const d = basis === "waktu_pesan" ? parseDateOnly(item.waktu_pesan) : item[basis];
@@ -1013,7 +1013,6 @@
         return true;
       });
 
-      // Hitung pengeluaran sesuai filter tanggal yang sama agar pemotongan akurat
       const matchingOutcomes = outcomeData.filter(out => {
         const d = out.tanggal_pengeluaran;
         if (startDate && (!d || d < startDate)) return false;
@@ -1033,6 +1032,7 @@
         el.textContent = `- ${formatRupiah(amount)} Pengeluaran`;
       } else {
         el.style.display = "none";
+        el.textContent = "";
       }
     }
 
@@ -1054,30 +1054,19 @@
       };
 
       rows.forEach(r => {
-        if (statuses[r.status_norm]) {
-          statuses[r.status_norm].count++;
-          statuses[r.status_norm].sum += r.total_bayar;
-        }
+        if (statuses[r.status_norm]) { statuses[r.status_norm].count++; statuses[r.status_norm].sum += r.total_bayar; }
         if (r.status_norm !== "CANCELLED") {
-          validTotal += r.total_bayar;
-          validCount++;
-          totalNights += r.malam;
-          if (methods[r.metode_norm]) {
-            methods[r.metode_norm].sum += r.total_bayar;
-            methods[r.metode_norm].count++;
-          }
+          validTotal += r.total_bayar; validCount++; totalNights += r.malam;
+          if (methods[r.metode_norm]) { methods[r.metode_norm].sum += r.total_bayar; methods[r.metode_norm].count++; }
         }
       });
 
       let totalExpense = 0;
       matchedOutcomes.forEach(out => {
         totalExpense += out.harga_total;
-        if (methods[out.sumber_dana_kode]) {
-          methods[out.sumber_dana_kode].exp += out.harga_total;
-        }
+        if (methods[out.sumber_dana_kode]) methods[out.sumber_dana_kode].exp += out.harga_total;
       });
 
-      // Tampilkan Saldo Bersih = Pemasukan - Pengeluaran, dengan tanda merah di bawahnya
       document.getElementById("totalValidAmount").textContent = formatRupiah(validTotal - totalExpense);
       document.getElementById("totalValidCount").textContent = `${validCount} transaksi aktif • ${totalNights} malam (Kotor: ${formatRupiah(validTotal)})`;
       setExpenseBadge("expTotalBadge", totalExpense);
@@ -1131,7 +1120,6 @@
         tbody.innerHTML = `<tr><td colspan="12" class="text-center" style="padding:28px; color:var(--muted);">Tidak ada data tamu pada filter ini.</td></tr>`;
         return;
       }
-
       tbody.innerHTML = rows.map((r, i) => `
         <tr>
           <td>${i + 1}</td>
@@ -1155,32 +1143,51 @@
       const header = ["No", "Waktu Pesan", "Kode Pesanan", "Nama Tamu", "No Kamar", "Nama Kamar", "Check-In", "Check-Out", "Malam", "Total Bayar", "Metode Pembayaran", "Status", "Kasir"];
       const lines = [header.join(",")];
       filteredData.forEach((r, i) => {
-        lines.push([
-          i + 1,
-          `"${r.waktu_pesan}"`,
-          `"${r.kode_pesanan}"`,
-          `"${r.nama_tamu.replace(/"/g, '""')}"`,
-          `"${r.nomor_kamar}"`,
-          `"${r.nama_kamar}"`,
-          r.tgl_checkin,
-          r.tgl_checkout,
-          r.malam,
-          r.total_bayar,
-          `"${getMethodLabel(r.metode_norm)}"`,
-          `"${r.status_norm}"`,
-          `"${r.kasir}"`
-        ].join(","));
+        lines.push([i + 1, `"${r.waktu_pesan}"`, `"${r.kode_pesanan}"`, `"${r.nama_tamu.replace(/"/g, '""')}"`, `"${r.nomor_kamar}"`, `"${r.nama_kamar}"`, r.tgl_checkin, r.tgl_checkout, r.malam, r.total_bayar, `"${getMethodLabel(r.metode_norm)}"`, `"${r.status_norm}"`, `"${r.kasir}"`].join(","));
       });
       downloadBlob(lines.join("\n"), `laporan-tamu-wisma-${toYMD(new Date())}.csv`);
     }
 
     /* ================= OUTCOME REPORT: INPUT ================= */
+    function renderOutcomeInputTable() {
+      const tbody = document.getElementById("outcomeInputBody");
+      const draftRows = Array.from(tbody.querySelectorAll("tr[data-draft='1']"));
+      tbody.innerHTML = "";
+
+      // Tampilkan pengeluaran yang baru tersimpan (hapus via X = hapus di All-Time & Sheet dengan PIN 2486)
+      recentlySavedOutcomes.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.style.background = "#f8fafc";
+        tr.innerHTML = `
+          <td style="white-space:nowrap;">${item.tanggal_pengeluaran}</td>
+          <td><strong>${item.nama_pengeluaran}</strong></td>
+          <td class="text-center">${item.jumlah}</td>
+          <td class="text-right">${formatRupiah(item.harga_satuan)}</td>
+          <td class="text-right" style="font-weight:700; color:var(--danger);">- ${formatRupiah(item.harga_total)}</td>
+          <td><span class="method-pill">${item.sumber_dana}</span></td>
+          <td class="text-center">
+            <span class="b-saved">Tersimpan</span>
+            <button class="btn btn-danger" style="padding:4px 8px; margin-left:4px;" title="Hapus dari All-Time & Sheet" onclick="openPinModal('${item.id}', '${item.nama_pengeluaran.replace(/'/g, "\\'")}')">✕</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if (draftRows.length === 0) {
+        addOutcomeInputRow();
+      } else {
+        draftRows.forEach(r => tbody.appendChild(r));
+      }
+      recalcOutcomeFormTotal();
+    }
+
     function addOutcomeInputRow() {
-      outcomeRowCounter++;
-      const rowId = `outrow_${outcomeRowCounter}`;
+      draftRowCounter++;
+      const rowId = `draft_${draftRowCounter}`;
       const today = toYMD(new Date());
       const tr = document.createElement("tr");
       tr.id = rowId;
+      tr.dataset.draft = "1";
       tr.innerHTML = `
         <td><input type="date" class="tbl-input out-tgl" value="${today}" /></td>
         <td><input type="text" class="tbl-input out-nama" placeholder="Contoh: Sabun, Listrik, Galon..." /></td>
@@ -1196,7 +1203,7 @@
           </select>
         </td>
         <td class="text-center">
-          <button class="btn btn-danger" style="padding:5px 9px;" onclick="removeOutcomeInputRow('${rowId}')">✕</button>
+          <button class="btn btn-danger" style="padding:5px 9px;" onclick="removeDraftRow('${rowId}')">✕</button>
         </td>
       `;
       document.getElementById("outcomeInputBody").appendChild(tr);
@@ -1205,70 +1212,49 @@
     function recalcOutcomeRow(rowId) {
       const tr = document.getElementById(rowId);
       if (!tr) return;
-      const jml = parseNominal(tr.querySelector(".out-jml").value);
-      const harga = parseNominal(tr.querySelector(".out-harga").value);
-      const total = jml * harga;
-      const totalEl = tr.querySelector(".out-total");
-      totalEl.dataset.total = total;
-      totalEl.textContent = formatRupiah(total);
+      const total = parseNominal(tr.querySelector(".out-jml").value) * parseNominal(tr.querySelector(".out-harga").value);
+      const el = tr.querySelector(".out-total");
+      el.dataset.total = total;
+      el.textContent = formatRupiah(total);
       recalcOutcomeFormTotal();
     }
 
     function recalcOutcomeFormTotal() {
       let sum = 0;
-      document.querySelectorAll("#outcomeInputBody .out-total").forEach(el => {
+      document.querySelectorAll("#outcomeInputBody tr[data-draft='1'] .out-total").forEach(el => {
         sum += parseNominal(el.dataset.total);
       });
       document.getElementById("outcomeFormTotal").textContent = formatRupiah(sum);
     }
 
-    function removeOutcomeInputRow(rowId) {
-      const tbody = document.getElementById("outcomeInputBody");
+    function removeDraftRow(rowId) {
       const tr = document.getElementById(rowId);
       if (tr) tr.remove();
-      if (tbody.children.length === 0) addOutcomeInputRow();
+      if (document.querySelectorAll("#outcomeInputBody tr[data-draft='1']").length === 0) addOutcomeInputRow();
       recalcOutcomeFormTotal();
     }
 
-    function resetOutcomeForm() {
-      document.getElementById("outcomeInputBody").innerHTML = "";
+    function resetDraftOutcomeForm() {
+      document.querySelectorAll("#outcomeInputBody tr[data-draft='1']").forEach(tr => tr.remove());
       addOutcomeInputRow();
       recalcOutcomeFormTotal();
     }
 
-    async function sendOutcomesToAppsScript(items) {
-      // Gunakan JSONP action=save_outcome agar stabil tanpa kendala CORS dari file:// lokal
-      const encoded = encodeURIComponent(JSON.stringify(items));
-      const url = `${APPS_SCRIPT_URL}?action=save_outcome&payload=${encoded}`;
-      if (url.length < 7500) {
-        return await fetchJsonp(url);
-      }
-      // Fallback POST untuk batch besar
-      const res = await fetch(APPS_SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "save_outcome", items: items })
-      });
-      return await res.json();
-    }
-
     async function saveOutcomeInputToSheet() {
-      const rows = Array.from(document.querySelectorAll("#outcomeInputBody tr"));
+      const draftRows = Array.from(document.querySelectorAll("#outcomeInputBody tr[data-draft='1']"));
       const items = [];
-      for (const tr of rows) {
+      for (const tr of draftRows) {
         const tanggal = tr.querySelector(".out-tgl").value;
         const nama = tr.querySelector(".out-nama").value.trim();
         const jumlah = parseNominal(tr.querySelector(".out-jml").value);
         const hargaSatuan = parseNominal(tr.querySelector(".out-harga").value);
         const sumberKode = tr.querySelector(".out-sumber").value;
-
         if (!tanggal || !nama || jumlah <= 0 || hargaSatuan <= 0) continue;
-
         items.push({
-          id: "OUT-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          id: "OUT-" + Date.now() + "-" + Math.floor(Math.random() * 10000),
           tanggal_pengeluaran: tanggal,
           nama_pengeluaran: nama,
-          jumlah: jumlah,
+          jumlah,
           harga_satuan: hargaSatuan,
           harga_total: jumlah * hargaSatuan,
           sumber_dana_kode: sumberKode,
@@ -1286,65 +1272,103 @@
       btn.textContent = "⏳ Menyimpan...";
 
       try {
-        const result = await sendOutcomesToAppsScript(items);
+        const encoded = encodeURIComponent(JSON.stringify(items));
+        const url = `${APPS_SCRIPT_URL}?action=save_outcome&payload=${encoded}`;
+        const result = url.length < 7500
+          ? await fetchJsonp(url)
+          : await (await fetch(APPS_SCRIPT_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "save_outcome", items })
+            })).json();
+
         if (!result || !result.ok) throw new Error((result && result.error) || "Gagal menyimpan ke sheet");
 
         const saved = (result.saved_items || items).map(mapOutcome);
+        recentlySavedOutcomes = recentlySavedOutcomes.concat(saved);
         outcomeData = outcomeData.concat(saved);
-        resetOutcomeForm();
+
+        resetDraftOutcomeForm();
+        renderOutcomeInputTable();
         applyFilters();
         applyOutcomeFilters();
-        alert(`✅ Berhasil menyimpan ${saved.length} data pengeluaran ke sheet OUTCOME_REPORT.`);
+        showCenterToast(`✅ Berhasil membuat pengeluaran (${saved.length} item)`);
       } catch (err) {
-        // Cadangan lokal jika sedang offline
-        const pending = getPendingOutcomes().concat(items.map(mapOutcome));
-        setPendingOutcomes(pending);
-        outcomeData = outcomeData.concat(items.map(mapOutcome));
-        resetOutcomeForm();
-        applyFilters();
-        applyOutcomeFilters();
-        alert(`⚠️ Tidak bisa terhubung ke sheet (${err.message}). Data disimpan sementara di browser — klik "Simpan ke Sheet" di sub-tab All-Time saat koneksi kembali.`);
+        alert(`⚠️ Gagal menyimpan ke sheet: ${err.message}`);
       } finally {
         btn.disabled = false;
         btn.textContent = "💾 Simpan ke Sheet";
       }
     }
 
-    async function syncAllOutcomeToSheet() {
-      const pending = getPendingOutcomes();
-      if (pending.length === 0) {
-        await loadData();
-        alert("✅ Semua data pengeluaran sudah tersinkron dengan sheet OUTCOME_REPORT.");
+    /* ================= PIN MODAL & DELETE ================= */
+    function openPinModal(id, nama) {
+      pendingDeleteId = id;
+      document.getElementById("pinModalDesc").textContent = `Hapus "${nama}" dari All-Time & Sheet. Masukkan PIN 2486.`;
+      document.getElementById("pinInput").value = "";
+      document.getElementById("deleteReasonInput").value = "";
+      document.getElementById("pinModalError").textContent = "";
+      document.getElementById("pinModal").classList.add("open");
+      document.getElementById("pinInput").focus();
+    }
+
+    function closePinModal() {
+      pendingDeleteId = null;
+      document.getElementById("pinModal").classList.remove("open");
+    }
+
+    async function confirmDeleteWithPin() {
+      const pin = document.getElementById("pinInput").value.trim();
+      const reason = document.getElementById("deleteReasonInput").value.trim();
+      const errEl = document.getElementById("pinModalError");
+
+      if (pin !== REQUIRED_PIN) {
+        errEl.textContent = "PIN salah! Masukkan PIN 2486.";
         return;
       }
+      if (!reason) {
+        errEl.textContent = "Keterangan alasan penghapusan wajib diisi.";
+        return;
+      }
+
+      const btn = document.getElementById("btnConfirmDelete");
+      btn.disabled = true;
+      btn.textContent = "⏳ Menghapus...";
+
       try {
-        const result = await sendOutcomesToAppsScript(pending);
-        if (!result || !result.ok) throw new Error((result && result.error) || "Gagal sinkronisasi");
-        setPendingOutcomes([]);
-        await loadData();
-        alert(`✅ Berhasil mengunggah ${pending.length} data tertunda ke sheet OUTCOME_REPORT.`);
+        const url = `${APPS_SCRIPT_URL}?action=delete_outcome&id=${encodeURIComponent(pendingDeleteId)}&pin=${encodeURIComponent(pin)}&reason=${encodeURIComponent(reason)}`;
+        const result = await fetchJsonp(url);
+        if (!result || !result.ok) throw new Error((result && result.error) || "Gagal menghapus");
+
+        const deletedId = pendingDeleteId;
+        outcomeData = outcomeData.filter(o => o.id !== deletedId);
+        recentlySavedOutcomes = recentlySavedOutcomes.filter(o => o.id !== deletedId);
+
+        closePinModal();
+        renderOutcomeInputTable();
+        applyFilters();
+        applyOutcomeFilters();
+        showCenterToast("🗑️ Pengeluaran dihapus & saldo diperbarui");
       } catch (err) {
-        alert(`⚠️ Gagal mengunggah data ke sheet: ${err.message}`);
+        errEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Hapus Permanen";
       }
     }
 
     /* ================= OUTCOME REPORT: ALL-TIME ================= */
     function onOutcomeSingleDateChange() {
       const single = document.getElementById("outSingleDate").value;
-      if (single) {
-        document.getElementById("outStartDate").value = single;
-        document.getElementById("outEndDate").value = single;
-      }
+      if (single) { document.getElementById("outStartDate").value = single; document.getElementById("outEndDate").value = single; }
       applyOutcomeFilters();
     }
-
     function onOutcomeRangeChange() {
       const s = document.getElementById("outStartDate").value;
       const e = document.getElementById("outEndDate").value;
       document.getElementById("outSingleDate").value = (s && e && s === e) ? s : "";
       applyOutcomeFilters();
     }
-
     function clearOutcomeFilters() {
       document.getElementById("outSingleDate").value = "";
       document.getElementById("outStartDate").value = "";
@@ -1353,7 +1377,6 @@
       document.getElementById("outSearch").value = "";
       applyOutcomeFilters();
     }
-
     function setOutcomeToday() {
       const t = toYMD(new Date());
       document.getElementById("outSingleDate").value = t;
@@ -1393,7 +1416,7 @@
       const tbody = document.getElementById("outcomeAllTimeBody");
       document.getElementById("outcomeTableCount").textContent = `Menampilkan ${filteredOutcomeData.length} baris`;
       if (filteredOutcomeData.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="text-center" style="padding:28px; color:var(--muted);">Belum ada data pengeluaran pada filter ini.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center" style="padding:28px; color:var(--muted);">Belum ada data pengeluaran pada filter ini.</td></tr>`;
         return;
       }
 
@@ -1406,7 +1429,10 @@
           <td class="text-right" style="white-space:nowrap;">${formatRupiah(o.harga_satuan)}</td>
           <td class="text-right" style="white-space:nowrap; font-weight:700; color:var(--danger);">- ${formatRupiah(o.harga_total)}</td>
           <td><span class="method-pill">${o.sumber_dana}</span></td>
-          <td style="white-space:nowrap; color:var(--muted); font-size:0.78rem;">${o.waktu_input || "Belum sinkron"}</td>
+          <td style="white-space:nowrap; color:var(--muted); font-size:0.78rem;">${o.waktu_input}</td>
+          <td class="text-center">
+            <button class="btn btn-danger" style="padding:4px 9px;" onclick="openPinModal('${o.id}', '${o.nama_pengeluaran.replace(/'/g, "\\'")}')">✕</button>
+          </td>
         </tr>
       `).join("");
     }
@@ -1416,16 +1442,7 @@
       const header = ["No", "Tanggal Pengeluaran", "Nama Pengeluaran", "Jumlah", "Harga Satuan", "Harga Total", "Sumber Dana", "Waktu Input"];
       const lines = [header.join(",")];
       filteredOutcomeData.forEach((o, i) => {
-        lines.push([
-          i + 1,
-          o.tanggal_pengeluaran,
-          `"${o.nama_pengeluaran.replace(/"/g, '""')}"`,
-          o.jumlah,
-          o.harga_satuan,
-          o.harga_total,
-          `"${o.sumber_dana}"`,
-          `"${o.waktu_input}"`
-        ].join(","));
+        lines.push([i + 1, o.tanggal_pengeluaran, `"${o.nama_pengeluaran.replace(/"/g, '""')}"`, o.jumlah, o.harga_satuan, o.harga_total, `"${o.sumber_dana}"`, `"${o.waktu_input}"`].join(","));
       });
       downloadBlob(lines.join("\n"), `outcome-report-wisma-${toYMD(new Date())}.csv`);
     }
@@ -1434,14 +1451,18 @@
       const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.click();
+      a.href = url; a.download = filename; a.click();
     }
 
-    // Inisialisasi
+    // Auto-sync lintas komputer tiap 30 detik & saat tab kembali aktif
     addOutcomeInputRow();
-    loadData();
+    loadData(true);
+    setInterval(() => {
+      if (document.visibilityState === "visible" && !pendingDeleteId) loadData(false);
+    }, AUTO_SYNC_MS);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && !pendingDeleteId) loadData(false);
+    });
   </script>
 </body>
 </html>
