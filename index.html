@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Laporan Perhitungan Tamu Inap — Wisma</title>
+  <title>Laporan Tamu Inap & Outcome Report — Wisma</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -19,6 +19,7 @@
       --gopay: #00aa13;
       --bsi: #d97706;
       --danger: #dc2626;
+      --danger-bg: #fef2f2;
       --warning: #ca8a04;
       --info: #2563eb;
       --purple: #7c3aed;
@@ -48,12 +49,67 @@
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       border-left: 5px solid var(--primary);
     }
     .header h1 { font-size: 1.35rem; color: var(--text); }
     .header p { font-size: 0.875rem; color: var(--muted); }
     .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* Main Tabs */
+    .main-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { background: #f8fafc; color: var(--text); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: var(--shadow);
+    }
+
+    /* Sub Tabs */
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .sub-tab-btn {
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sub-tab-btn:hover { background: #e2e8f0; color: var(--text); }
+    .sub-tab-btn.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .tab-panel, .sub-panel { display: none; }
+    .tab-panel.active, .sub-panel.active { display: block; }
 
     .btn {
       border: 1px solid var(--border);
@@ -76,6 +132,12 @@
       border-color: var(--primary);
     }
     .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    .btn-danger:hover { background: #fee2e2; }
 
     /* Filter Bar */
     .filter-card {
@@ -83,7 +145,7 @@
       border-radius: var(--radius);
       padding: 16px 20px;
       box-shadow: var(--shadow);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .filter-grid {
       display: grid;
@@ -133,7 +195,6 @@
       font-weight: 600;
     }
 
-    /* Status Notice */
     #syncStatus {
       font-size: 0.82rem;
       color: var(--muted);
@@ -145,7 +206,6 @@
       gap: 8px;
     }
 
-    /* Section Title */
     .section-title {
       font-size: 0.95rem;
       font-weight: 700;
@@ -159,7 +219,7 @@
     /* Summary Cards */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
       gap: 14px;
       margin-bottom: 18px;
     }
@@ -173,14 +233,25 @@
       transition: transform 0.12s;
     }
     .kpi-card:hover { transform: translateY(-2px); }
-    .kpi-card .label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
-    .kpi-card .value { font-size: 1.45rem; font-weight: 800; margin: 4px 0; color: var(--text); }
-    .kpi-card .sub { font-size: 0.78rem; color: var(--muted); }
+    .kpi-card .label { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .kpi-card .value { font-size: 1.45rem; font-weight: 800; margin: 4px 0 2px; color: var(--text); }
+    .kpi-card .sub { font-size: 0.76rem; color: var(--muted); }
+    .kpi-expense {
+      margin-top: 6px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-block;
+    }
 
     .kpi-cash { border-top-color: var(--cash); }
     .kpi-dana { border-top-color: var(--dana); }
     .kpi-gopay { border-top-color: var(--gopay); }
     .kpi-bsi { border-top-color: var(--bsi); }
+    .kpi-red { border-top-color: var(--danger); }
 
     /* Status Grid */
     .status-grid {
@@ -216,6 +287,7 @@
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       overflow: hidden;
+      margin-bottom: 18px;
     }
     .table-toolbar {
       padding: 14px 18px;
@@ -231,7 +303,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.84rem;
-      min-width: 960px;
+      min-width: 900px;
     }
     thead th {
       background: #f8fafc;
@@ -250,6 +322,16 @@
     tbody tr:hover { background: #f8fafc; }
     .text-right { text-align: right; }
     .text-center { text-align: center; }
+
+    .tbl-input, .tbl-select {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.84rem;
+      background: #fff;
+      color: var(--text);
+    }
 
     .badge {
       display: inline-block;
@@ -277,9 +359,20 @@
       white-space: nowrap;
     }
 
+    .input-footer {
+      padding: 14px 18px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
     @media print {
       body { background: #fff; padding: 0; }
-      .header-actions, .filter-card, #syncStatus, .no-print { display: none !important; }
+      .header-actions, .main-tabs, .sub-tabs, .filter-card, #syncStatus, .no-print { display: none !important; }
       .header, .kpi-card, .status-card, .table-card { box-shadow: none; border: 1px solid #cbd5e1; }
       .table-wrap { overflow: visible; }
       table { min-width: 100%; font-size: 0.75rem; }
@@ -291,76 +384,23 @@
     <!-- Header -->
     <div class="header">
       <div>
-        <h1>Laporan Perhitungan Tamu Inap Wisma</h1>
-        <p id="periodSubtitle">Menampilkan semua periode data dari Google Sheets (DATA_BOOKING)</p>
+        <h1>Laporan Tamu Inap & Outcome Report Wisma</h1>
+        <p id="periodSubtitle">Menampilkan semua periode data dari Google Sheets (DATA_BOOKING & OUTCOME_REPORT)</p>
       </div>
       <div class="header-actions">
         <button class="btn btn-primary" onclick="loadData()">🔄 Refresh Data</button>
         <label class="btn" style="cursor:pointer;">
-          📂 Upload CSV
+          📂 Upload CSV Booking
           <input type="file" id="csvFileInput" accept=".csv" style="display:none;" onchange="handleCSVUpload(event)" />
         </label>
-        <button class="btn" onclick="exportFilteredCSV()">⬇️ Export CSV</button>
         <button class="btn" onclick="window.print()">🖨️ Cetak</button>
       </div>
     </div>
 
-    <!-- Filter -->
-    <div class="filter-card">
-      <div class="filter-grid">
-        <div class="field">
-          <label for="dateBasis">Basis Filter Tanggal</label>
-          <select id="dateBasis" onchange="applyFilters()">
-            <option value="tgl_checkin">Tanggal Check-In</option>
-            <option value="tgl_checkout">Tanggal Check-Out</option>
-            <option value="waktu_pesan">Waktu Pesan</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="startDate">Dari Tanggal</label>
-          <input type="date" id="startDate" onchange="applyFilters()" />
-        </div>
-        <div class="field">
-          <label for="endDate">Sampai Tanggal</label>
-          <input type="date" id="endDate" onchange="applyFilters()" />
-        </div>
-        <div class="field">
-          <label for="methodFilter">Metode Pembayaran</label>
-          <select id="methodFilter" onchange="applyFilters()">
-            <option value="ALL">Semua Metode</option>
-            <option value="RESEPSIONIS">Khusus Resepsionis Wisma</option>
-            <option value="DANA">DANA</option>
-            <option value="GOPAY">GOPAY</option>
-            <option value="BSI">BSI</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="statusFilter">Status Kamar</label>
-          <select id="statusFilter" onchange="applyFilters()">
-            <option value="ALL">Semua Status</option>
-            <option value="CHECK IN">Check In</option>
-            <option value="CHECK OUT">Check Out</option>
-            <option value="CONFIRMED">Confirmed</option>
-            <option value="WAITING FOR PAYMENT">Waiting for Payment</option>
-            <option value="WAITING FOR CONFIRMATION">Waiting for Confirmation</option>
-            <option value="CANCELLED">Cancelled</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="searchInput">Cari Tamu / Kamar / Kode</label>
-          <input type="text" id="searchInput" placeholder="Ketik nama, kamar, kode..." oninput="applyFilters()" />
-        </div>
-      </div>
-
-      <div class="presets">
-        <button class="preset-btn active" onclick="setPreset('ALL', this)">Semua Data</button>
-        <button class="preset-btn" onclick="setPreset('TODAY', this)">Hari Ini</button>
-        <button class="preset-btn" onclick="setPreset('LAST7', this)">7 Hari Terakhir</button>
-        <button class="preset-btn" onclick="setPreset('THIS_MONTH', this)">Bulan Ini</button>
-        <button class="preset-btn" onclick="setPreset('TB_15_24', this)">Tutup Buku (15–24)</button>
-        <button class="preset-btn" onclick="setPreset('TB_25_04', this)">Tutup Buku (25–4)</button>
-        <button class="preset-btn" onclick="setPreset('TB_05_14', this)">Tutup Buku (5–14)</button>
-      </div>
+    <!-- Main Tabs -->
+    <div class="main-tabs">
+      <button class="tab-btn active" onclick="switchMainTab('tab-inap', this)">🏨 Laporan Tamu Inap</button>
+      <button class="tab-btn" onclick="switchMainTab('tab-outcome', this)">🧾 Outcome Report</button>
     </div>
 
     <div id="syncStatus">
@@ -368,114 +408,323 @@
       <span id="lastUpdated"></span>
     </div>
 
-    <!-- Total Nominal & Breakdown Metode Pembayaran -->
-    <div class="section-title">💰 Total Nominal & Pembagian Metode Pembayaran (Klik kartu untuk memfilter)</div>
-    <div class="kpi-grid">
-      <div class="kpi-card" onclick="quickMethodFilter('ALL')">
-        <div class="label">TOTAL NOMINAL (NON-CANCELLED)</div>
-        <div class="value" id="totalValidAmount">Rp 0</div>
-        <div class="sub" id="totalValidCount">0 transaksi aktif • 0 malam</div>
+    <!-- ================= TAB 1: LAPORAN TAMU INAP ================= -->
+    <div id="tab-inap" class="tab-panel active">
+      <div class="filter-card">
+        <div class="filter-grid">
+          <div class="field">
+            <label for="dateBasis">Basis Filter Tanggal</label>
+            <select id="dateBasis" onchange="applyFilters()">
+              <option value="tgl_checkin">Tanggal Check-In</option>
+              <option value="tgl_checkout">Tanggal Check-Out</option>
+              <option value="waktu_pesan">Waktu Pesan</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="startDate">Dari Tanggal</label>
+            <input type="date" id="startDate" onchange="applyFilters()" />
+          </div>
+          <div class="field">
+            <label for="endDate">Sampai Tanggal</label>
+            <input type="date" id="endDate" onchange="applyFilters()" />
+          </div>
+          <div class="field">
+            <label for="methodFilter">Metode Pembayaran</label>
+            <select id="methodFilter" onchange="applyFilters()">
+              <option value="ALL">Semua Metode</option>
+              <option value="RESEPSIONIS">Khusus Resepsionis Wisma</option>
+              <option value="DANA">DANA</option>
+              <option value="GOPAY">GOPAY</option>
+              <option value="BSI">BSI</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="statusFilter">Status Kamar</label>
+            <select id="statusFilter" onchange="applyFilters()">
+              <option value="ALL">Semua Status</option>
+              <option value="CHECK IN">Check In</option>
+              <option value="CHECK OUT">Check Out</option>
+              <option value="CONFIRMED">Confirmed</option>
+              <option value="WAITING FOR PAYMENT">Waiting for Payment</option>
+              <option value="WAITING FOR CONFIRMATION">Waiting for Confirmation</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="searchInput">Cari Tamu / Kamar / Kode</label>
+            <input type="text" id="searchInput" placeholder="Ketik nama, kamar, kode..." oninput="applyFilters()" />
+          </div>
+        </div>
+
+        <div class="presets">
+          <button class="preset-btn active" onclick="setPreset('ALL', this)">Semua Data</button>
+          <button class="preset-btn" onclick="setPreset('TODAY', this)">Hari Ini</button>
+          <button class="preset-btn" onclick="setPreset('LAST7', this)">7 Hari Terakhir</button>
+          <button class="preset-btn" onclick="setPreset('THIS_MONTH', this)">Bulan Ini</button>
+          <button class="preset-btn" onclick="setPreset('TB_15_24', this)">Tutup Buku (15–24)</button>
+          <button class="preset-btn" onclick="setPreset('TB_25_04', this)">Tutup Buku (25–4)</button>
+          <button class="preset-btn" onclick="setPreset('TB_05_14', this)">Tutup Buku (5–14)</button>
+        </div>
       </div>
-      <div class="kpi-card kpi-cash" onclick="quickMethodFilter('RESEPSIONIS')">
-        <div class="label">KHUSUS RESEPSIONIS WISMA</div>
-        <div class="value" id="totalResepsionis">Rp 0</div>
-        <div class="sub" id="countResepsionis">0 transaksi</div>
+
+      <div class="section-title">💰 Total Saldo Bersih & Pembagian Metode Pembayaran (Otomatis Terpotong Pengeluaran)</div>
+      <div class="kpi-grid">
+        <div class="kpi-card" onclick="quickMethodFilter('ALL')">
+          <div class="label">TOTAL SALDO BERSIH (NON-CANCELLED)</div>
+          <div class="value" id="totalValidAmount">Rp 0</div>
+          <div class="sub" id="totalValidCount">0 transaksi aktif • 0 malam</div>
+          <div class="kpi-expense" id="expTotalBadge" style="display:none;">- Rp 0 Pengeluaran</div>
+        </div>
+        <div class="kpi-card kpi-cash" onclick="quickMethodFilter('RESEPSIONIS')">
+          <div class="label">KHUSUS RESEPSIONIS WISMA</div>
+          <div class="value" id="totalResepsionis">Rp 0</div>
+          <div class="sub" id="countResepsionis">0 transaksi</div>
+          <div class="kpi-expense" id="expResepsionisBadge" style="display:none;">- Rp 0 Pengeluaran</div>
+        </div>
+        <div class="kpi-card kpi-dana" onclick="quickMethodFilter('DANA')">
+          <div class="label">DANA</div>
+          <div class="value" id="totalDana">Rp 0</div>
+          <div class="sub" id="countDana">0 transaksi</div>
+          <div class="kpi-expense" id="expDanaBadge" style="display:none;">- Rp 0 Pengeluaran</div>
+        </div>
+        <div class="kpi-card kpi-gopay" onclick="quickMethodFilter('GOPAY')">
+          <div class="label">GOPAY</div>
+          <div class="value" id="totalGopay">Rp 0</div>
+          <div class="sub" id="countGopay">0 transaksi</div>
+          <div class="kpi-expense" id="expGopayBadge" style="display:none;">- Rp 0 Pengeluaran</div>
+        </div>
+        <div class="kpi-card kpi-bsi" onclick="quickMethodFilter('BSI')">
+          <div class="label">BSI</div>
+          <div class="value" id="totalBsi">Rp 0</div>
+          <div class="sub" id="countBsi">0 transaksi</div>
+          <div class="kpi-expense" id="expBsiBadge" style="display:none;">- Rp 0 Pengeluaran</div>
+        </div>
       </div>
-      <div class="kpi-card kpi-dana" onclick="quickMethodFilter('DANA')">
-        <div class="label">DANA</div>
-        <div class="value" id="totalDana">Rp 0</div>
-        <div class="sub" id="countDana">0 transaksi</div>
+
+      <div class="section-title">🛏️ Pembagian Status Kamar (Klik kartu untuk memfilter)</div>
+      <div class="status-grid">
+        <div class="status-card st-checkin" onclick="quickStatusFilter('CHECK IN')">
+          <div class="s-label">Check In</div>
+          <div class="s-count" id="stCheckInCount">0 Tamu</div>
+          <div class="s-amount" id="stCheckInAmt">Rp 0</div>
+        </div>
+        <div class="status-card st-checkout" onclick="quickStatusFilter('CHECK OUT')">
+          <div class="s-label">Check Out</div>
+          <div class="s-count" id="stCheckOutCount">0 Tamu</div>
+          <div class="s-amount" id="stCheckOutAmt">Rp 0</div>
+        </div>
+        <div class="status-card st-confirmed" onclick="quickStatusFilter('CONFIRMED')">
+          <div class="s-label">Confirmed</div>
+          <div class="s-count" id="stConfirmedCount">0 Tamu</div>
+          <div class="s-amount" id="stConfirmedAmt">Rp 0</div>
+        </div>
+        <div class="status-card st-waitpay" onclick="quickStatusFilter('WAITING FOR PAYMENT')">
+          <div class="s-label">Waiting for Payment</div>
+          <div class="s-count" id="stWaitPayCount">0 Tamu</div>
+          <div class="s-amount" id="stWaitPayAmt">Rp 0</div>
+        </div>
+        <div class="status-card st-waitconf" onclick="quickStatusFilter('WAITING FOR CONFIRMATION')">
+          <div class="s-label">Waiting for Confirmation</div>
+          <div class="s-count" id="stWaitConfCount">0 Tamu</div>
+          <div class="s-amount" id="stWaitConfAmt">Rp 0</div>
+        </div>
+        <div class="status-card st-cancelled" onclick="quickStatusFilter('CANCELLED')">
+          <div class="s-label">Cancelled</div>
+          <div class="s-count" id="stCancelledCount">0 Tamu</div>
+          <div class="s-amount" id="stCancelledAmt">Rp 0</div>
+        </div>
       </div>
-      <div class="kpi-card kpi-gopay" onclick="quickMethodFilter('GOPAY')">
-        <div class="label">GOPAY</div>
-        <div class="value" id="totalGopay">Rp 0</div>
-        <div class="sub" id="countGopay">0 transaksi</div>
-      </div>
-      <div class="kpi-card kpi-bsi" onclick="quickMethodFilter('BSI')">
-        <div class="label">BSI</div>
-        <div class="value" id="totalBsi">Rp 0</div>
-        <div class="sub" id="countBsi">0 transaksi</div>
+
+      <div class="table-card">
+        <div class="table-toolbar">
+          <strong>Daftar Tamu Menginap & Periode Malam</strong>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span style="font-size:0.82rem; color:var(--muted);" id="tableCountInfo">Menampilkan 0 baris</span>
+            <button class="btn no-print" onclick="exportFilteredCSV()">⬇️ Export CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Waktu Pesan</th>
+                <th>Kode</th>
+                <th>Nama Tamu</th>
+                <th>Kamar</th>
+                <th>Check-In</th>
+                <th>Check-Out</th>
+                <th class="text-center">Malam</th>
+                <th class="text-right">Total Bayar</th>
+                <th>Metode Pembayaran</th>
+                <th>Status</th>
+                <th>Kasir</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr><td colspan="12" class="text-center" style="padding:30px; color:var(--muted);">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-    <!-- Breakdown Status Kamar -->
-    <div class="section-title">🛏️ Pembagian Status Kamar (Klik kartu untuk memfilter)</div>
-    <div class="status-grid">
-      <div class="status-card st-checkin" onclick="quickStatusFilter('CHECK IN')">
-        <div class="s-label">Check In</div>
-        <div class="s-count" id="stCheckInCount">0 Tamu</div>
-        <div class="s-amount" id="stCheckInAmt">Rp 0</div>
+    <!-- ================= TAB 2: OUTCOME REPORT ================= -->
+    <div id="tab-outcome" class="tab-panel">
+      <div class="sub-tabs">
+        <button class="sub-tab-btn active" onclick="switchSubTab('sub-input', this)">➕ Input Outcome Report</button>
+        <button class="sub-tab-btn" onclick="switchSubTab('sub-alltime', this)">📚 Data Outcome Report All-Time</button>
       </div>
-      <div class="status-card st-checkout" onclick="quickStatusFilter('CHECK OUT')">
-        <div class="s-label">Check Out</div>
-        <div class="s-count" id="stCheckOutCount">0 Tamu</div>
-        <div class="s-amount" id="stCheckOutAmt">Rp 0</div>
-      </div>
-      <div class="status-card st-confirmed" onclick="quickStatusFilter('CONFIRMED')">
-        <div class="s-label">Confirmed</div>
-        <div class="s-count" id="stConfirmedCount">0 Tamu</div>
-        <div class="s-amount" id="stConfirmedAmt">Rp 0</div>
-      </div>
-      <div class="status-card st-waitpay" onclick="quickStatusFilter('WAITING FOR PAYMENT')">
-        <div class="s-label">Waiting for Payment</div>
-        <div class="s-count" id="stWaitPayCount">0 Tamu</div>
-        <div class="s-amount" id="stWaitPayAmt">Rp 0</div>
-      </div>
-      <div class="status-card st-waitconf" onclick="quickStatusFilter('WAITING FOR CONFIRMATION')">
-        <div class="s-label">Waiting for Confirmation</div>
-        <div class="s-count" id="stWaitConfCount">0 Tamu</div>
-        <div class="s-amount" id="stWaitConfAmt">Rp 0</div>
-      </div>
-      <div class="status-card st-cancelled" onclick="quickStatusFilter('CANCELLED')">
-        <div class="s-label">Cancelled</div>
-        <div class="s-count" id="stCancelledCount">0 Tamu</div>
-        <div class="s-amount" id="stCancelledAmt">Rp 0</div>
-      </div>
-    </div>
 
-    <!-- Tabel Data Tamu -->
-    <div class="table-card">
-      <div class="table-toolbar">
-        <strong>Daftar Tamu Menginap & Periode Malam</strong>
-        <span style="font-size:0.82rem; color:var(--muted);" id="tableCountInfo">Menampilkan 0 baris</span>
+      <!-- SUB TAB 1: INPUT OUTCOME REPORT -->
+      <div id="sub-input" class="sub-panel active">
+        <div class="table-card">
+          <div class="table-toolbar">
+            <div>
+              <strong>Form Input Pengeluaran Wisma</strong>
+              <div style="font-size:0.78rem; color:var(--muted);">Setiap sumber dana yang dipilih akan otomatis memotong saldo di tab Laporan Tamu Inap.</div>
+            </div>
+            <button class="btn" onclick="addOutcomeInputRow()">➕ Tambah Baris</button>
+          </div>
+          <div class="table-wrap">
+            <table style="min-width: 820px;">
+              <thead>
+                <tr>
+                  <th style="width:155px;">Tanggal Pengeluaran</th>
+                  <th>Nama Pengeluaran</th>
+                  <th style="width:95px;">Jumlah</th>
+                  <th style="width:145px;">Harga Satuan (Rp)</th>
+                  <th style="width:155px;" class="text-right">Harga Total</th>
+                  <th style="width:220px;">Sumber Dana</th>
+                  <th style="width:70px;" class="text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="outcomeInputBody"></tbody>
+            </table>
+          </div>
+          <div class="input-footer">
+            <div>
+              <span style="font-size:0.82rem; color:var(--muted);">Total Pengeluaran pada Form:</span>
+              <strong id="outcomeFormTotal" style="font-size:1.15rem; color:var(--danger); margin-left:8px;">Rp 0</strong>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn" onclick="resetOutcomeForm()">↺ Reset Form</button>
+              <button class="btn btn-primary" id="btnSaveOutcome" onclick="saveOutcomeInputToSheet()">💾 Simpan ke Sheet</button>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>No</th>
-              <th>Waktu Pesan</th>
-              <th>Kode</th>
-              <th>Nama Tamu</th>
-              <th>Kamar</th>
-              <th>Check-In</th>
-              <th>Check-Out</th>
-              <th class="text-center">Malam</th>
-              <th class="text-right">Total Bayar</th>
-              <th>Metode Pembayaran</th>
-              <th>Status</th>
-              <th>Kasir</th>
-            </tr>
-          </thead>
-          <tbody id="tableBody">
-            <tr>
-              <td colspan="12" class="text-center" style="padding:30px; color:var(--muted);">
-                Memuat data...
-              </td>
-            </tr>
-          </tbody>
-        </table>
+
+      <!-- SUB TAB 2: DATA OUTCOME REPORT ALL-TIME -->
+      <div id="sub-alltime" class="sub-panel">
+        <div class="filter-card">
+          <div class="filter-grid">
+            <div class="field">
+              <label for="outSingleDate">Filter Tanggal Per Hari</label>
+              <input type="date" id="outSingleDate" onchange="onOutcomeSingleDateChange()" />
+            </div>
+            <div class="field">
+              <label for="outStartDate">Dari Tanggal (Periode)</label>
+              <input type="date" id="outStartDate" onchange="onOutcomeRangeChange()" />
+            </div>
+            <div class="field">
+              <label for="outEndDate">Sampai Tanggal (Periode)</label>
+              <input type="date" id="outEndDate" onchange="onOutcomeRangeChange()" />
+            </div>
+            <div class="field">
+              <label for="outSourceFilter">Sumber Dana</label>
+              <select id="outSourceFilter" onchange="applyOutcomeFilters()">
+                <option value="ALL">Semua Sumber Dana</option>
+                <option value="RESEPSIONIS">Khusus Resepsionis Wisma</option>
+                <option value="DANA">DANA</option>
+                <option value="GOPAY">GOPAY</option>
+                <option value="BSI">BSI</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="outSearch">Cari Pengeluaran</label>
+              <input type="text" id="outSearch" placeholder="Ketik nama pengeluaran..." oninput="applyOutcomeFilters()" />
+            </div>
+          </div>
+          <div class="presets">
+            <button class="preset-btn" onclick="clearOutcomeFilters()">Semua Riwayat</button>
+            <button class="preset-btn" onclick="setOutcomeToday()">Hari Ini</button>
+            <button class="btn btn-primary" style="margin-left:auto;" onclick="syncAllOutcomeToSheet()">💾 Simpan ke Sheet</button>
+            <button class="btn" onclick="exportOutcomeCSV()">⬇️ Export CSV</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-red">
+            <div class="label">TOTAL PENGELUARAN (TERFILTER)</div>
+            <div class="value" id="outAllTotal" style="color:var(--danger);">Rp 0</div>
+            <div class="sub" id="outAllCount">0 transaksi pengeluaran</div>
+          </div>
+          <div class="kpi-card kpi-cash">
+            <div class="label">DARI RESEPSIONIS WISMA</div>
+            <div class="value" id="outAllResep">Rp 0</div>
+          </div>
+          <div class="kpi-card kpi-dana">
+            <div class="label">DARI DANA</div>
+            <div class="value" id="outAllDana">Rp 0</div>
+          </div>
+          <div class="kpi-card kpi-gopay">
+            <div class="label">DARI GOPAY</div>
+            <div class="value" id="outAllGopay">Rp 0</div>
+          </div>
+          <div class="kpi-card kpi-bsi">
+            <div class="label">DARI BSI</div>
+            <div class="value" id="outAllBsi">Rp 0</div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-toolbar">
+            <strong>Data Outcome Report All-Time (Tab: OUTCOME_REPORT)</strong>
+            <span style="font-size:0.82rem; color:var(--muted);" id="outcomeTableCount">Menampilkan 0 baris</span>
+          </div>
+          <div class="table-wrap">
+            <table style="min-width: 820px;">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Tanggal Pengeluaran</th>
+                  <th>Nama Pengeluaran</th>
+                  <th class="text-center">Jumlah</th>
+                  <th class="text-right">Harga Satuan</th>
+                  <th class="text-right">Harga Total</th>
+                  <th>Sumber Dana</th>
+                  <th>Waktu Input</th>
+                </tr>
+              </thead>
+              <tbody id="outcomeAllTimeBody">
+                <tr><td colspan="8" class="text-center" style="padding:28px; color:var(--muted);">Belum ada data pengeluaran.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby7c7D8IjPeSgBtFvG3nu7gqR9TRg8V3syQNThGItSsukeym4YPDMFLIeP3dlNrOq3fCg/exec";
+    const LOCAL_PENDING_KEY = "wisma_pending_outcomes_v1";
 
     let rawData = [];
     let filteredData = [];
+    let outcomeData = [];
+    let filteredOutcomeData = [];
+    let outcomeRowCounter = 0;
 
     const formatRupiah = (num) => "Rp " + Math.round(num || 0).toLocaleString("id-ID");
+
+    function toYMD(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
 
     function normalizeMethod(raw) {
       const m = (raw || "").toString().trim().toLowerCase();
@@ -539,6 +788,40 @@
       };
     }
 
+    function mapOutcome(obj) {
+      const kode = normalizeMethod(obj.sumber_dana_kode || obj.sumber_dana);
+      const jumlah = parseNominal(obj.jumlah) || 1;
+      const hargaSatuan = parseNominal(obj.harga_satuan);
+      const hargaTotal = parseNominal(obj.harga_total) || (jumlah * hargaSatuan);
+      return {
+        id: String(obj.id || "").trim(),
+        waktu_input: String(obj.waktu_input || "").trim(),
+        tanggal_pengeluaran: parseDateOnly(obj.tanggal_pengeluaran),
+        nama_pengeluaran: String(obj.nama_pengeluaran || "").trim(),
+        jumlah: jumlah,
+        harga_satuan: hargaSatuan,
+        harga_total: hargaTotal,
+        sumber_dana_kode: kode,
+        sumber_dana: getMethodLabel(kode)
+      };
+    }
+
+    /* ================= TABS ================= */
+    function switchMainTab(panelId, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(panelId).classList.add("active");
+    }
+
+    function switchSubTab(panelId, btn) {
+      document.querySelectorAll(".sub-tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".sub-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(panelId).classList.add("active");
+    }
+
+    /* ================= FETCH DATA ================= */
     function fetchJsonp(url) {
       return new Promise((resolve, reject) => {
         const cbName = "wismaCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
@@ -546,7 +829,7 @@
         const timer = setTimeout(() => {
           cleanup();
           reject(new Error("Timeout mengambil data dari Apps Script"));
-        }, 15000);
+        }, 18000);
 
         function cleanup() {
           clearTimeout(timer);
@@ -578,23 +861,42 @@
           if (!res.ok) throw new Error("HTTP " + res.status);
           data = await res.json();
         } catch (fetchErr) {
-          // Fallback ke JSONP jika CORS memblokir fetch()
           data = await fetchJsonp(APPS_SCRIPT_URL);
         }
 
-        const rows = Array.isArray(data) ? data : (data.rows || data.data || []);
-        if (!Array.isArray(rows)) throw new Error("Format respons tidak sesuai");
+        const rows = Array.isArray(data) ? data : (data.rows || []);
+        const outcomes = Array.isArray(data.outcomes) ? data.outcomes : [];
 
         rawData = rows.map(mapRecord);
-        statusEl.textContent = `✅ Terhubung ke Apps Script (${rawData.length} baris data dimuat).`;
+        const pending = getPendingOutcomes();
+        outcomeData = outcomes.map(mapOutcome).concat(pending);
+
+        statusEl.textContent = `✅ Terhubung (${rawData.length} booking • ${outcomeData.length} pengeluaran${pending.length ? ` • ${pending.length} belum tersinkron` : ""}).`;
         document.getElementById("lastUpdated").textContent = "Diperbarui: " + new Date().toLocaleTimeString("id-ID");
         applyFilters();
+        applyOutcomeFilters();
       } catch (err) {
-        statusEl.innerHTML = `⚠️ Gagal memuat dari Apps Script (${err.message}). Anda tetap bisa menggunakan tombol <b>Upload CSV</b>.`;
+        const pending = getPendingOutcomes();
+        outcomeData = pending;
+        statusEl.innerHTML = `⚠️ Gagal memuat dari Apps Script (${err.message}). Gunakan tombol <b>Upload CSV Booking</b> bila perlu.`;
+        applyOutcomeFilters();
         console.error(err);
       }
     }
 
+    function getPendingOutcomes() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_PENDING_KEY) || "[]").map(mapOutcome);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setPendingOutcomes(arr) {
+      localStorage.setItem(LOCAL_PENDING_KEY, JSON.stringify(arr || []));
+    }
+
+    /* ================= CSV UPLOAD ================= */
     function parseCSV(text) {
       const rows = [];
       let row = [], cell = "", inQuotes = false;
@@ -633,22 +935,16 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         rawData = parseCSV(e.target.result);
-        document.getElementById("statusMessage").textContent = `✅ File CSV dimuat (${rawData.length} baris data).`;
+        document.getElementById("statusMessage").textContent = `✅ File CSV dimuat (${rawData.length} baris booking).`;
         document.getElementById("lastUpdated").textContent = "File: " + file.name;
         applyFilters();
       };
       reader.readAsText(file);
     }
 
-    function toYMD(date) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, "0");
-      const d = String(date.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
-
+    /* ================= FILTER & SUMMARY TAB 1 ================= */
     function setPreset(type, btn) {
-      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("#tab-inap .preset-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
 
       const startEl = document.getElementById("startDate");
@@ -657,30 +953,19 @@
       const y = now.getFullYear();
       const m = now.getMonth();
 
-      if (type === "ALL") {
-        startEl.value = "";
-        endEl.value = "";
-      } else if (type === "TODAY") {
-        const t = toYMD(now);
-        startEl.value = t;
-        endEl.value = t;
-      } else if (type === "LAST7") {
-        const s = new Date(now);
-        s.setDate(s.getDate() - 6);
-        startEl.value = toYMD(s);
-        endEl.value = toYMD(now);
+      if (type === "ALL") { startEl.value = ""; endEl.value = ""; }
+      else if (type === "TODAY") { const t = toYMD(now); startEl.value = t; endEl.value = t; }
+      else if (type === "LAST7") {
+        const s = new Date(now); s.setDate(s.getDate() - 6);
+        startEl.value = toYMD(s); endEl.value = toYMD(now);
       } else if (type === "THIS_MONTH") {
-        startEl.value = toYMD(new Date(y, m, 1));
-        endEl.value = toYMD(new Date(y, m + 1, 0));
+        startEl.value = toYMD(new Date(y, m, 1)); endEl.value = toYMD(new Date(y, m + 1, 0));
       } else if (type === "TB_15_24") {
-        startEl.value = toYMD(new Date(y, m, 15));
-        endEl.value = toYMD(new Date(y, m, 24));
+        startEl.value = toYMD(new Date(y, m, 15)); endEl.value = toYMD(new Date(y, m, 24));
       } else if (type === "TB_25_04") {
-        startEl.value = toYMD(new Date(y, m, 25));
-        endEl.value = toYMD(new Date(y, m + 1, 4));
+        startEl.value = toYMD(new Date(y, m, 25)); endEl.value = toYMD(new Date(y, m + 1, 4));
       } else if (type === "TB_05_14") {
-        startEl.value = toYMD(new Date(y, m, 5));
-        endEl.value = toYMD(new Date(y, m, 14));
+        startEl.value = toYMD(new Date(y, m, 5)); endEl.value = toYMD(new Date(y, m, 14));
       }
       applyFilters();
     }
@@ -708,7 +993,7 @@
       if (startDate || endDate) {
         sub.textContent = `Periode: ${startDate || "Awal"} s/d ${endDate || "Sekarang"} (Basis: ${basis.replace("_", " ")})`;
       } else {
-        sub.textContent = "Menampilkan semua periode data dari Google Sheets (DATA_BOOKING)";
+        sub.textContent = "Menampilkan semua periode data dari Google Sheets (DATA_BOOKING & OUTCOME_REPORT)";
       }
 
       const dateFiltered = rawData.filter(item => {
@@ -728,17 +1013,36 @@
         return true;
       });
 
-      updateSummary(filteredData);
+      // Hitung pengeluaran sesuai filter tanggal yang sama agar pemotongan akurat
+      const matchingOutcomes = outcomeData.filter(out => {
+        const d = out.tanggal_pengeluaran;
+        if (startDate && (!d || d < startDate)) return false;
+        if (endDate && (!d || d > endDate)) return false;
+        if (methodFilter !== "ALL" && out.sumber_dana_kode !== methodFilter) return false;
+        return true;
+      });
+
+      updateSummary(filteredData, matchingOutcomes);
       renderTable(filteredData);
     }
 
-    function updateSummary(rows) {
+    function setExpenseBadge(elId, amount) {
+      const el = document.getElementById(elId);
+      if (amount > 0) {
+        el.style.display = "inline-block";
+        el.textContent = `- ${formatRupiah(amount)} Pengeluaran`;
+      } else {
+        el.style.display = "none";
+      }
+    }
+
+    function updateSummary(rows, matchedOutcomes) {
       let validTotal = 0, validCount = 0, totalNights = 0;
       const methods = {
-        RESEPSIONIS: { sum: 0, count: 0 },
-        DANA: { sum: 0, count: 0 },
-        GOPAY: { sum: 0, count: 0 },
-        BSI: { sum: 0, count: 0 }
+        RESEPSIONIS: { sum: 0, count: 0, exp: 0 },
+        DANA: { sum: 0, count: 0, exp: 0 },
+        GOPAY: { sum: 0, count: 0, exp: 0 },
+        BSI: { sum: 0, count: 0, exp: 0 }
       };
       const statuses = {
         "CHECK IN": { sum: 0, count: 0 },
@@ -765,20 +1069,34 @@
         }
       });
 
-      document.getElementById("totalValidAmount").textContent = formatRupiah(validTotal);
-      document.getElementById("totalValidCount").textContent = `${validCount} transaksi aktif • ${totalNights} malam`;
+      let totalExpense = 0;
+      matchedOutcomes.forEach(out => {
+        totalExpense += out.harga_total;
+        if (methods[out.sumber_dana_kode]) {
+          methods[out.sumber_dana_kode].exp += out.harga_total;
+        }
+      });
 
-      document.getElementById("totalResepsionis").textContent = formatRupiah(methods.RESEPSIONIS.sum);
+      // Tampilkan Saldo Bersih = Pemasukan - Pengeluaran, dengan tanda merah di bawahnya
+      document.getElementById("totalValidAmount").textContent = formatRupiah(validTotal - totalExpense);
+      document.getElementById("totalValidCount").textContent = `${validCount} transaksi aktif • ${totalNights} malam (Kotor: ${formatRupiah(validTotal)})`;
+      setExpenseBadge("expTotalBadge", totalExpense);
+
+      document.getElementById("totalResepsionis").textContent = formatRupiah(methods.RESEPSIONIS.sum - methods.RESEPSIONIS.exp);
       document.getElementById("countResepsionis").textContent = `${methods.RESEPSIONIS.count} transaksi`;
+      setExpenseBadge("expResepsionisBadge", methods.RESEPSIONIS.exp);
 
-      document.getElementById("totalDana").textContent = formatRupiah(methods.DANA.sum);
+      document.getElementById("totalDana").textContent = formatRupiah(methods.DANA.sum - methods.DANA.exp);
       document.getElementById("countDana").textContent = `${methods.DANA.count} transaksi`;
+      setExpenseBadge("expDanaBadge", methods.DANA.exp);
 
-      document.getElementById("totalGopay").textContent = formatRupiah(methods.GOPAY.sum);
+      document.getElementById("totalGopay").textContent = formatRupiah(methods.GOPAY.sum - methods.GOPAY.exp);
       document.getElementById("countGopay").textContent = `${methods.GOPAY.count} transaksi`;
+      setExpenseBadge("expGopayBadge", methods.GOPAY.exp);
 
-      document.getElementById("totalBsi").textContent = formatRupiah(methods.BSI.sum);
+      document.getElementById("totalBsi").textContent = formatRupiah(methods.BSI.sum - methods.BSI.exp);
       document.getElementById("countBsi").textContent = `${methods.BSI.count} transaksi`;
+      setExpenseBadge("expBsiBadge", methods.BSI.exp);
 
       const mapStatusUI = [
         ["CHECK IN", "stCheckInCount", "stCheckInAmt"],
@@ -853,14 +1171,276 @@
           `"${r.kasir}"`
         ].join(","));
       });
-      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      downloadBlob(lines.join("\n"), `laporan-tamu-wisma-${toYMD(new Date())}.csv`);
+    }
+
+    /* ================= OUTCOME REPORT: INPUT ================= */
+    function addOutcomeInputRow() {
+      outcomeRowCounter++;
+      const rowId = `outrow_${outcomeRowCounter}`;
+      const today = toYMD(new Date());
+      const tr = document.createElement("tr");
+      tr.id = rowId;
+      tr.innerHTML = `
+        <td><input type="date" class="tbl-input out-tgl" value="${today}" /></td>
+        <td><input type="text" class="tbl-input out-nama" placeholder="Contoh: Sabun, Listrik, Galon..." /></td>
+        <td><input type="number" class="tbl-input out-jml" min="1" step="1" value="1" oninput="recalcOutcomeRow('${rowId}')" /></td>
+        <td><input type="number" class="tbl-input out-harga" min="0" step="500" placeholder="0" oninput="recalcOutcomeRow('${rowId}')" /></td>
+        <td class="text-right"><strong class="out-total" data-total="0">Rp 0</strong></td>
+        <td>
+          <select class="tbl-select out-sumber">
+            <option value="RESEPSIONIS">Khusus Resepsionis Wisma</option>
+            <option value="DANA">DANA</option>
+            <option value="GOPAY">GOPAY</option>
+            <option value="BSI">BSI</option>
+          </select>
+        </td>
+        <td class="text-center">
+          <button class="btn btn-danger" style="padding:5px 9px;" onclick="removeOutcomeInputRow('${rowId}')">✕</button>
+        </td>
+      `;
+      document.getElementById("outcomeInputBody").appendChild(tr);
+    }
+
+    function recalcOutcomeRow(rowId) {
+      const tr = document.getElementById(rowId);
+      if (!tr) return;
+      const jml = parseNominal(tr.querySelector(".out-jml").value);
+      const harga = parseNominal(tr.querySelector(".out-harga").value);
+      const total = jml * harga;
+      const totalEl = tr.querySelector(".out-total");
+      totalEl.dataset.total = total;
+      totalEl.textContent = formatRupiah(total);
+      recalcOutcomeFormTotal();
+    }
+
+    function recalcOutcomeFormTotal() {
+      let sum = 0;
+      document.querySelectorAll("#outcomeInputBody .out-total").forEach(el => {
+        sum += parseNominal(el.dataset.total);
+      });
+      document.getElementById("outcomeFormTotal").textContent = formatRupiah(sum);
+    }
+
+    function removeOutcomeInputRow(rowId) {
+      const tbody = document.getElementById("outcomeInputBody");
+      const tr = document.getElementById(rowId);
+      if (tr) tr.remove();
+      if (tbody.children.length === 0) addOutcomeInputRow();
+      recalcOutcomeFormTotal();
+    }
+
+    function resetOutcomeForm() {
+      document.getElementById("outcomeInputBody").innerHTML = "";
+      addOutcomeInputRow();
+      recalcOutcomeFormTotal();
+    }
+
+    async function sendOutcomesToAppsScript(items) {
+      // Gunakan JSONP action=save_outcome agar stabil tanpa kendala CORS dari file:// lokal
+      const encoded = encodeURIComponent(JSON.stringify(items));
+      const url = `${APPS_SCRIPT_URL}?action=save_outcome&payload=${encoded}`;
+      if (url.length < 7500) {
+        return await fetchJsonp(url);
+      }
+      // Fallback POST untuk batch besar
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "save_outcome", items: items })
+      });
+      return await res.json();
+    }
+
+    async function saveOutcomeInputToSheet() {
+      const rows = Array.from(document.querySelectorAll("#outcomeInputBody tr"));
+      const items = [];
+      for (const tr of rows) {
+        const tanggal = tr.querySelector(".out-tgl").value;
+        const nama = tr.querySelector(".out-nama").value.trim();
+        const jumlah = parseNominal(tr.querySelector(".out-jml").value);
+        const hargaSatuan = parseNominal(tr.querySelector(".out-harga").value);
+        const sumberKode = tr.querySelector(".out-sumber").value;
+
+        if (!tanggal || !nama || jumlah <= 0 || hargaSatuan <= 0) continue;
+
+        items.push({
+          id: "OUT-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          tanggal_pengeluaran: tanggal,
+          nama_pengeluaran: nama,
+          jumlah: jumlah,
+          harga_satuan: hargaSatuan,
+          harga_total: jumlah * hargaSatuan,
+          sumber_dana_kode: sumberKode,
+          sumber_dana: getMethodLabel(sumberKode)
+        });
+      }
+
+      if (items.length === 0) {
+        alert("Lengkapi minimal 1 baris (Tanggal, Nama Pengeluaran, Jumlah > 0, Harga Satuan > 0).");
+        return;
+      }
+
+      const btn = document.getElementById("btnSaveOutcome");
+      btn.disabled = true;
+      btn.textContent = "⏳ Menyimpan...";
+
+      try {
+        const result = await sendOutcomesToAppsScript(items);
+        if (!result || !result.ok) throw new Error((result && result.error) || "Gagal menyimpan ke sheet");
+
+        const saved = (result.saved_items || items).map(mapOutcome);
+        outcomeData = outcomeData.concat(saved);
+        resetOutcomeForm();
+        applyFilters();
+        applyOutcomeFilters();
+        alert(`✅ Berhasil menyimpan ${saved.length} data pengeluaran ke sheet OUTCOME_REPORT.`);
+      } catch (err) {
+        // Cadangan lokal jika sedang offline
+        const pending = getPendingOutcomes().concat(items.map(mapOutcome));
+        setPendingOutcomes(pending);
+        outcomeData = outcomeData.concat(items.map(mapOutcome));
+        resetOutcomeForm();
+        applyFilters();
+        applyOutcomeFilters();
+        alert(`⚠️ Tidak bisa terhubung ke sheet (${err.message}). Data disimpan sementara di browser — klik "Simpan ke Sheet" di sub-tab All-Time saat koneksi kembali.`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 Simpan ke Sheet";
+      }
+    }
+
+    async function syncAllOutcomeToSheet() {
+      const pending = getPendingOutcomes();
+      if (pending.length === 0) {
+        await loadData();
+        alert("✅ Semua data pengeluaran sudah tersinkron dengan sheet OUTCOME_REPORT.");
+        return;
+      }
+      try {
+        const result = await sendOutcomesToAppsScript(pending);
+        if (!result || !result.ok) throw new Error((result && result.error) || "Gagal sinkronisasi");
+        setPendingOutcomes([]);
+        await loadData();
+        alert(`✅ Berhasil mengunggah ${pending.length} data tertunda ke sheet OUTCOME_REPORT.`);
+      } catch (err) {
+        alert(`⚠️ Gagal mengunggah data ke sheet: ${err.message}`);
+      }
+    }
+
+    /* ================= OUTCOME REPORT: ALL-TIME ================= */
+    function onOutcomeSingleDateChange() {
+      const single = document.getElementById("outSingleDate").value;
+      if (single) {
+        document.getElementById("outStartDate").value = single;
+        document.getElementById("outEndDate").value = single;
+      }
+      applyOutcomeFilters();
+    }
+
+    function onOutcomeRangeChange() {
+      const s = document.getElementById("outStartDate").value;
+      const e = document.getElementById("outEndDate").value;
+      document.getElementById("outSingleDate").value = (s && e && s === e) ? s : "";
+      applyOutcomeFilters();
+    }
+
+    function clearOutcomeFilters() {
+      document.getElementById("outSingleDate").value = "";
+      document.getElementById("outStartDate").value = "";
+      document.getElementById("outEndDate").value = "";
+      document.getElementById("outSourceFilter").value = "ALL";
+      document.getElementById("outSearch").value = "";
+      applyOutcomeFilters();
+    }
+
+    function setOutcomeToday() {
+      const t = toYMD(new Date());
+      document.getElementById("outSingleDate").value = t;
+      document.getElementById("outStartDate").value = t;
+      document.getElementById("outEndDate").value = t;
+      applyOutcomeFilters();
+    }
+
+    function applyOutcomeFilters() {
+      const start = document.getElementById("outStartDate").value;
+      const end = document.getElementById("outEndDate").value;
+      const src = document.getElementById("outSourceFilter").value;
+      const q = document.getElementById("outSearch").value.trim().toLowerCase();
+
+      filteredOutcomeData = outcomeData.filter(o => {
+        if (start && (!o.tanggal_pengeluaran || o.tanggal_pengeluaran < start)) return false;
+        if (end && (!o.tanggal_pengeluaran || o.tanggal_pengeluaran > end)) return false;
+        if (src !== "ALL" && o.sumber_dana_kode !== src) return false;
+        if (q && !`${o.nama_pengeluaran} ${o.sumber_dana}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      let total = 0;
+      const byMethod = { RESEPSIONIS: 0, DANA: 0, GOPAY: 0, BSI: 0 };
+      filteredOutcomeData.forEach(o => {
+        total += o.harga_total;
+        if (byMethod[o.sumber_dana_kode] !== undefined) byMethod[o.sumber_dana_kode] += o.harga_total;
+      });
+
+      document.getElementById("outAllTotal").textContent = formatRupiah(total);
+      document.getElementById("outAllCount").textContent = `${filteredOutcomeData.length} transaksi pengeluaran`;
+      document.getElementById("outAllResep").textContent = formatRupiah(byMethod.RESEPSIONIS);
+      document.getElementById("outAllDana").textContent = formatRupiah(byMethod.DANA);
+      document.getElementById("outAllGopay").textContent = formatRupiah(byMethod.GOPAY);
+      document.getElementById("outAllBsi").textContent = formatRupiah(byMethod.BSI);
+
+      const tbody = document.getElementById("outcomeAllTimeBody");
+      document.getElementById("outcomeTableCount").textContent = `Menampilkan ${filteredOutcomeData.length} baris`;
+      if (filteredOutcomeData.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center" style="padding:28px; color:var(--muted);">Belum ada data pengeluaran pada filter ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredOutcomeData.map((o, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td style="white-space:nowrap;">${o.tanggal_pengeluaran}</td>
+          <td><strong>${o.nama_pengeluaran}</strong></td>
+          <td class="text-center">${o.jumlah}</td>
+          <td class="text-right" style="white-space:nowrap;">${formatRupiah(o.harga_satuan)}</td>
+          <td class="text-right" style="white-space:nowrap; font-weight:700; color:var(--danger);">- ${formatRupiah(o.harga_total)}</td>
+          <td><span class="method-pill">${o.sumber_dana}</span></td>
+          <td style="white-space:nowrap; color:var(--muted); font-size:0.78rem;">${o.waktu_input || "Belum sinkron"}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportOutcomeCSV() {
+      if (filteredOutcomeData.length === 0) return alert("Tidak ada data pengeluaran untuk di-export.");
+      const header = ["No", "Tanggal Pengeluaran", "Nama Pengeluaran", "Jumlah", "Harga Satuan", "Harga Total", "Sumber Dana", "Waktu Input"];
+      const lines = [header.join(",")];
+      filteredOutcomeData.forEach((o, i) => {
+        lines.push([
+          i + 1,
+          o.tanggal_pengeluaran,
+          `"${o.nama_pengeluaran.replace(/"/g, '""')}"`,
+          o.jumlah,
+          o.harga_satuan,
+          o.harga_total,
+          `"${o.sumber_dana}"`,
+          `"${o.waktu_input}"`
+        ].join(","));
+      });
+      downloadBlob(lines.join("\n"), `outcome-report-wisma-${toYMD(new Date())}.csv`);
+    }
+
+    function downloadBlob(content, filename) {
+      const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `laporan-wisma-${toYMD(new Date())}.csv`;
+      a.download = filename;
       a.click();
     }
 
+    // Inisialisasi
+    addOutcomeInputRow();
     loadData();
   </script>
 </body>
