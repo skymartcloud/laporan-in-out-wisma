@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Laporan Tamu Inap & Outcome Report — Wisma</title>
+  <title>Laporan Tamu Inap & Outcome Report — Wisma Brastagi</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -403,7 +403,7 @@
     <!-- Header -->
     <div class="header">
       <div>
-        <h1>Laporan Tamu Inap & Outcome Report Wisma</h1>
+        <h1>Laporan Tamu Inap & Outcome Report — Wisma Brastagi</h1>
         <p id="periodSubtitle">Sinkronisasi terpusat lintas komputer via Google Sheets</p>
       </div>
       <div class="header-actions">
@@ -602,7 +602,7 @@
           <div class="table-toolbar">
             <div>
               <strong>Form Input Pengeluaran Wisma</strong>
-              <div style="font-size:0.78rem; color:var(--muted);">Klik ✕ pada pengeluaran yang sudah tersimpan untuk menghapusnya dari All-Time & Sheet (PIN 2486 + alasan).</div>
+              <div style="font-size:0.78rem; color:var(--muted);">Klik ✕ pada pengeluaran yang sudah tersimpan untuk menghapusnya dari All-Time & Sheet (PIN otorisasi + alasan).</div>
             </div>
             <button class="btn" onclick="addOutcomeInputRow()">➕ Tambah Baris</button>
           </div>
@@ -720,7 +720,7 @@
   <div class="modal-backdrop" id="pinModal">
     <div class="modal-card">
       <h3>🔒 Konfirmasi Hapus Pengeluaran</h3>
-      <p id="pinModalDesc">Masukkan PIN 4 digit untuk menghapus data pengeluaran ini dari All-Time & Sheet.</p>
+      <p id="pinModalDesc">Masukkan PIN otorisasi untuk menghapus data pengeluaran ini dari All-Time & Sheet.</p>
       <input type="password" id="pinInput" maxlength="4" placeholder="PIN (4 digit)" autocomplete="off" />
       <input type="text" id="deleteReasonInput" class="reason-input" placeholder="Wajib isi alasan penghapusan..." />
       <div class="modal-error" id="pinModalError"></div>
@@ -743,7 +743,7 @@
     let filteredData = [];
     let outcomeData = [];
     let filteredOutcomeData = [];
-    let recentlySavedOutcomes = []; // Muncul di Input Outcome dengan tombol X terhubung ke All-Time
+    let recentlySavedOutcomes = [];
     let draftRowCounter = 0;
     let pendingDeleteId = null;
 
@@ -782,7 +782,7 @@
       if (s.includes("CHECKED IN") || s === "CHECK IN" || s === "CHECKIN") return "CHECK IN";
       if (s.includes("CONFIRMED") && !s.includes("WAITING")) return "CONFIRMED";
       if (s.includes("WAITING FOR PAYMENT") || s === "WAIT PAYMENT") return "WAITING FOR PAYMENT";
-      if (s.includes("WAITING FOR CONFIRMATION") || s.includes("WAITING CONFIRMATION")) return "WAITING FOR CONFIRMATION";
+      if (s.includes("WAITING FOR CONFIRMATION") || s === "WAITING CONFIRMATION") return "WAITING FOR CONFIRMATION";
       if (s.includes("CANCEL")) return "CANCELLED";
       return s || "LAINNYA";
     }
@@ -902,7 +902,6 @@
         rawData = rows.map(mapRecord);
         outcomeData = outcomes;
 
-        // Sinkronkan daftar baru di Input Outcome dengan data server (jika dihapus di PC lain, ikut hilang)
         const serverIds = new Set(outcomeData.map(o => o.id));
         recentlySavedOutcomes = recentlySavedOutcomes.filter(o => serverIds.has(o.id));
 
@@ -1154,7 +1153,6 @@
       const draftRows = Array.from(tbody.querySelectorAll("tr[data-draft='1']"));
       tbody.innerHTML = "";
 
-      // Tampilkan pengeluaran yang baru tersimpan (hapus via X = hapus di All-Time & Sheet dengan PIN 2486)
       recentlySavedOutcomes.forEach(item => {
         const tr = document.createElement("tr");
         tr.style.background = "#f8fafc";
@@ -1304,7 +1302,7 @@
     /* ================= PIN MODAL & DELETE ================= */
     function openPinModal(id, nama) {
       pendingDeleteId = id;
-      document.getElementById("pinModalDesc").textContent = `Hapus "${nama}" dari All-Time & Sheet. Masukkan PIN 2486.`;
+      document.getElementById("pinModalDesc").textContent = `Hapus "${nama}" dari All-Time & Sheet. Masukkan PIN otorisasi.`;
       document.getElementById("pinInput").value = "";
       document.getElementById("deleteReasonInput").value = "";
       document.getElementById("pinModalError").textContent = "";
@@ -1323,7 +1321,7 @@
       const errEl = document.getElementById("pinModalError");
 
       if (pin !== REQUIRED_PIN) {
-        errEl.textContent = "PIN salah! Masukkan PIN 2486.";
+        errEl.textContent = "PIN salah! Penghapusan dibatalkan.";
         return;
       }
       if (!reason) {
@@ -1454,7 +1452,6 @@
       a.href = url; a.download = filename; a.click();
     }
 
-    // Auto-sync lintas komputer tiap 30 detik & saat tab kembali aktif
     addOutcomeInputRow();
     loadData(true);
     setInterval(() => {
