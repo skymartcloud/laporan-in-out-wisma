@@ -1,1567 +1,829 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laporan & Tutup Buku - Wisma Brastagi</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Font Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        emerald: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            500: '#10b981',
-                            600: '#059669',
-                            700: '#047857',
-                            800: '#065f46',
-                            900: '#064e3b',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan Perhitungan Tamu Inap — Wisma</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #0d625c;
+      --primary-light: #f0fdfa;
+      --cash: #15803d;
+      --dana: #0284c7;
+      --gopay: #00aa13;
+      --bsi: #d97706;
+      --danger: #dc2626;
+      --warning: #ca8a04;
+      --info: #2563eb;
+      --purple: #7c3aed;
+      --radius: 10px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
 
-        /* Print Styling untuk Cetak / PDF */
-        @media print {
-            body {
-                background: white !important;
-                color: black !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-            .print-only {
-                display: block !important;
-            }
-            .print-shadow-none {
-                box-shadow: none !important;
-                border: 1px solid #e2e8f0 !important;
-            }
-            .page-break {
-                page-break-before: always;
-            }
-            main {
-                padding: 0 !important;
-                margin: 0 !important;
-                max-width: 100% !important;
-            }
-        }
-        .print-only {
-            display: none;
-        }
-    </style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container { max-width: 1320px; margin: 0 auto; }
+
+    /* Header */
+    .header {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      border-left: 5px solid var(--primary);
+    }
+    .header h1 { font-size: 1.35rem; color: var(--text); }
+    .header p { font-size: 0.875rem; color: var(--muted); }
+    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    /* Filter Bar */
+    .filter-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.875rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .preset-btn {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .preset-btn:hover, .preset-btn.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Status Notice */
+    #syncStatus {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Section Title */
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 18px 0 10px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--primary);
+    }
+    .kpi-card .label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .kpi-card .value { font-size: 1.45rem; font-weight: 800; margin: 4px 0; color: var(--text); }
+    .kpi-card .sub { font-size: 0.78rem; color: var(--muted); }
+
+    .kpi-cash { border-top-color: var(--cash); }
+    .kpi-dana { border-top-color: var(--dana); }
+    .kpi-gopay { border-top-color: var(--gopay); }
+    .kpi-bsi { border-top-color: var(--bsi); }
+
+    /* Status Grid */
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .status-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--muted);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .status-card:hover { transform: translateY(-2px); }
+    .status-card .s-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; color: var(--muted); }
+    .status-card .s-count { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
+    .status-card .s-amount { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-top: 2px; }
+
+    .st-checkin { border-left-color: var(--info); }
+    .st-checkout { border-left-color: var(--cash); }
+    .st-confirmed { border-left-color: var(--primary); }
+    .st-waitpay { border-left-color: var(--warning); }
+    .st-waitconf { border-left-color: var(--purple); }
+    .st-cancelled { border-left-color: var(--danger); }
+
+    /* Table */
+    .table-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .table-toolbar {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 900px;
+    }
+    thead th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tbody tr:hover { background: #f8fafc; }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-checkin { background: #dbeafe; color: #1d4ed8; }
+    .b-checkout { background: #dcfce7; color: #15803d; }
+    .b-confirmed { background: #ccfbf1; color: #0f766e; }
+    .b-waitpay { background: #fef9c3; color: #a16207; }
+    .b-waitconf { background: #ede9fe; color: #6d28d9; }
+    .b-cancelled { background: #fee2e2; color: #b91c1c; }
+    .b-other { background: #e2e8f0; color: #475569; }
+
+    .method-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .header-actions, .filter-card, #syncStatus, .no-print { display: none !important; }
+      .header, .kpi-card, .status-card, .table-card { box-shadow: none; border: 1px solid #cbd5e1; }
+      .table-wrap { overflow: visible; }
+      table { min-width: 100%; font-size: 0.75rem; }
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
-
-    <!-- Header & Navigation -->
-    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 no-print">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-4 gap-3">
-                <!-- Brand -->
-                <div class="flex items-center space-x-3">
-                    <div class="bg-emerald-600 p-2.5 rounded-xl shadow-lg shadow-emerald-900/50">
-                        <i data-lucide="hotel" class="w-6 h-6 text-white"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-lg sm:text-xl font-bold tracking-tight">Wisma Brastagi</h1>
-                        <p class="text-xs text-slate-300">Laporan Tutup Buku 10-Harian • BOOKING DETAIL</p>
-                    </div>
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 bg-emerald-950/80 border border-emerald-700/60 text-emerald-300 px-3 py-1.5 rounded-lg text-xs font-medium" title="Batas awal periode dimulai tepat pukul 00:00:00 WIB inklusif">
-                        <i data-lucide="clock-4" class="w-3.5 h-3.5"></i>
-                        <span>Cutoff 00:00 WIB Inklusif</span>
-                    </span>
-                    <button id="syncBtn" onclick="syncFromGoogleSheets()" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition shadow-sm cursor-pointer">
-                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-                        <span>Sinkronkan Sheets</span>
-                    </button>
-                    <button onclick="openModal('importModal')" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer">
-                        <i data-lucide="upload" class="w-4 h-4 text-emerald-400"></i>
-                        <span>Import Sheets/CSV</span>
-                    </button>
-                    <button onclick="exportCurrentReportCSV()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition shadow-sm cursor-pointer">
-                        <i data-lucide="download" class="w-4 h-4"></i>
-                        <span>Export CSV</span>
-                    </button>
-                    <button onclick="window.print()" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-100 text-slate-900 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition shadow-sm cursor-pointer">
-                        <i data-lucide="printer" class="w-4 h-4"></i>
-                        <span>Cetak / PDF</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Tabs Navigation -->
-            <nav class="flex space-x-1 overflow-x-auto pb-0 -mb-px scrollbar-hide" id="tabNav">
-                <button data-tab="dashboard" class="tab-btn active whitespace-nowrap px-4 py-3 text-sm font-medium border-b-2 border-emerald-500 text-emerald-400 flex items-center gap-2 transition cursor-pointer">
-                    <i data-lucide="book-check" class="w-4 h-4"></i> Tutup Buku 10-Harian
-                </button>
-                <button data-tab="pengeluaran" class="tab-btn whitespace-nowrap px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-300 hover:text-white hover:border-slate-500 flex items-center gap-2 transition cursor-pointer">
-                    <i data-lucide="receipt" class="w-4 h-4"></i> Pengeluaran
-                </button>
-                <button data-tab="harian" class="tab-btn whitespace-nowrap px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-300 hover:text-white hover:border-slate-500 flex items-center gap-2 transition cursor-pointer">
-                    <i data-lucide="calendar-days" class="w-4 h-4"></i> Laporan Harian
-                </button>
-                <button data-tab="mingguan" class="tab-btn whitespace-nowrap px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-300 hover:text-white hover:border-slate-500 flex items-center gap-2 transition cursor-pointer">
-                    <i data-lucide="calendar-range" class="w-4 h-4"></i> Laporan Mingguan
-                </button>
-                <button data-tab="bulanan" class="tab-btn whitespace-nowrap px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-300 hover:text-white hover:border-slate-500 flex items-center gap-2 transition cursor-pointer">
-                    <i data-lucide="calendar" class="w-4 h-4"></i> Laporan Bulanan
-                </button>
-                <button data-tab="data" class="tab-btn whitespace-nowrap px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-300 hover:text-white hover:border-slate-500 flex items-center gap-2 transition cursor-pointer">
-                    <i data-lucide="table-2" class="w-4 h-4"></i> Data Booking Detail
-                </button>
-            </nav>
-        </div>
-    </header>
-
-    <!-- Print Header (Only visible when printing) -->
-    <div class="print-only p-4 border-b-2 border-slate-800 mb-6">
-        <div class="flex justify-between items-center">
-            <div>
-                <h1 class="text-2xl font-bold text-slate-900">WISMA BRASTAGI</h1>
-                <p class="text-sm text-slate-600">Laporan Tutup Buku 10-Harian (Siklus 5-14, 15-24, 25-4)</p>
-            </div>
-            <div class="text-right text-xs text-slate-600">
-                <p id="printReportTitle" class="font-bold text-sm text-slate-900">Tutup Buku 10-Harian</p>
-                <p id="printPeriodSubtitle" class="text-slate-700"></p>
-                <p>Dicetak pada: <span id="printDate"></span></p>
-            </div>
-        </div>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div>
+        <h1>Laporan Perhitungan Tamu Inap Wisma</h1>
+        <p id="periodSubtitle">Menampilkan semua periode data dari Google Sheets (DATA_BOOKING)</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" onclick="fetchSheetData()">🔄 Refresh Data</button>
+        <label class="btn" style="cursor:pointer;">
+          📂 Upload CSV
+          <input type="file" id="csvFileInput" accept=".csv" style="display:none;" onchange="handleCSVUpload(event)" />
+        </label>
+        <button class="btn" onclick="exportFilteredCSV()">⬇️ Export CSV</button>
+        <button class="btn" onclick="window.print()">🖨️ Cetak</button>
+      </div>
     </div>
 
-    <!-- Main Content -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-        <!-- Info Banner Aturan Akuntansi Tutup Buku -->
-        <div class="bg-emerald-50/90 border border-emerald-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 no-print">
-            <div class="flex items-start gap-3">
-                <i data-lucide="shield-check" class="w-5 h-5 text-emerald-700 flex-shrink-0 mt-0.5"></i>
-                <div class="text-xs sm:text-sm text-emerald-950 space-y-1">
-                    <p><span class="font-semibold">Aturan Tutup Buku Aktif:</span> Siklus <span class="font-semibold">5–14</span>, <span class="font-semibold">15–24</span>, dan <span class="font-semibold">25–4</span> (otomatis menyesuaikan 28/29/30/31 hari). Batas mulai pukul <code class="bg-emerald-100 px-1 rounded">00:00:00 WIB</code> sudah masuk periode baru.</p>
-                    <p class="text-xs text-emerald-800">Booking yang dipesan di periode ini tetapi masa inapnya di periode mendatang (contoh: pesan 15 Des, inap 30 Des) masuk ke <strong>Kolom Booking</strong>. Data <strong>Cancelled</strong> dipisah dari pendapatan bersih, namun nominalnya tetap tercatat.</p>
-                </div>
-            </div>
-            <button onclick="openModal('importModal')" class="text-xs font-semibold text-emerald-900 bg-emerald-200/80 hover:bg-emerald-200 px-3 py-1.5 rounded-lg whitespace-nowrap transition cursor-pointer self-start lg:self-center">
-                Import Sheets/CSV &rarr;
-            </button>
+    <!-- Filter -->
+    <div class="filter-card">
+      <div class="filter-grid">
+        <div class="field">
+          <label for="dateBasis">Basis Filter Tanggal</label>
+          <select id="dateBasis" onchange="applyFilters()">
+            <option value="tgl_checkin">Tanggal Check-In</option>
+            <option value="tgl_checkout">Tanggal Check-Out</option>
+            <option value="waktu_pesan">Waktu Pesan</option>
+          </select>
         </div>
-
-        <!-- TAB 1: TUTUP BUKU 10-HARIAN -->
-        <section id="tab-dashboard" class="tab-content space-y-6">
-            <!-- Selector Periode 10 Hari -->
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-shadow-none">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="text-xl font-bold text-slate-900">Tutup Buku Siklus 10 Hari</h2>
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-900 text-emerald-300">
-                                <i data-lucide="clock" class="w-3 h-3"></i> 00:00 WIB Inklusif
-                            </span>
-                        </div>
-                        <p id="periodRangeDesc" class="text-sm text-slate-500 mt-0.5">Memuat periode...</p>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2 no-print">
-                        <button onclick="stepPeriod(-1)" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 cursor-pointer" title="Periode Sebelumnya">
-                            <i data-lucide="chevron-left" class="w-4 h-4"></i> Prev
-                        </button>
-                        <select id="periodSelect" class="border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium bg-white text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none min-w-[240px]">
-                            <!-- Diisi via JS -->
-                        </select>
-                        <button onclick="stepPeriod(1)" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 cursor-pointer" title="Periode Berikutnya">
-                            Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Quick Period Buttons for Active Cycle Month -->
-                <div class="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-slate-100 no-print" id="quickPeriodButtons">
-                    <!-- Diisi via JS -->
-                </div>
-            </div>
-
-            <!-- 4 KPI Cards Tutup Buku -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-tutup-buku">
-                <!-- Diisi via JS -->
-            </div>
-
-            <!-- Chart & Rekonsiliasi Kolom -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 p-5 print-shadow-none">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                        <div>
-                            <h3 class="font-semibold text-slate-800 flex items-center gap-2">
-                                <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-600"></i>
-                                Perbandingan Harian: Masuk Hitungan, Kolom Booking & Cancelled
-                            </h3>
-                            <p class="text-xs text-slate-500">Berdasarkan tanggal check-in / tanggal kejadian dalam periode terpilih</p>
-                        </div>
-                    </div>
-                    <div class="relative h-72">
-                        <canvas id="periodComparisonChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 print-shadow-none flex flex-col justify-between space-y-4">
-                    <div>
-                        <h3 class="font-semibold text-slate-800 mb-3 flex items-center gap-2">
-                            <i data-lucide="scale" class="w-4 h-4 text-emerald-600"></i>
-                            Rekonsiliasi Tutup Buku
-                        </h3>
-                        <div class="space-y-3 text-sm">
-                            <div class="p-3 rounded-lg bg-emerald-50/70 border border-emerald-200 flex items-center justify-between">
-                                <div>
-                                    <p class="font-semibold text-emerald-900">Pendapatan Masuk Hitungan</p>
-                                    <p class="text-xs text-emerald-700">Masa inap di periode & aktif</p>
-                                </div>
-                                <span id="recRealized" class="font-bold text-emerald-800">Rp 0</span>
-                            </div>
-                            <div class="p-3 rounded-lg bg-amber-50/70 border border-amber-200 flex items-center justify-between">
-                                <div>
-                                    <p class="font-semibold text-amber-900">Kolom Booking (Belum Inap)</p>
-                                    <p class="text-xs text-amber-700">Dipesan/confirmed, inap di luar</p>
-                                </div>
-                                <span id="recBooking" class="font-bold text-amber-800">Rp 0</span>
-                            </div>
-                            <div class="p-3 rounded-lg bg-rose-50/70 border border-rose-200 flex items-center justify-between">
-                                <div>
-                                    <p class="font-semibold text-rose-900">Kolom Cancelled (Terpisah)</p>
-                                    <p class="text-xs text-rose-700">Nominal tercatat, di luar hitungan</p>
-                                </div>
-                                <span id="recCancelled" class="font-bold text-rose-800">Rp 0</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
-                        <span>Metode Kas Masuk (Aktif):</span>
-                        <span id="recMethodsSummary" class="font-medium text-slate-700 text-right">-</span>
-                    </div>
-                    <div id="recMethodBreakdownList" class="grid grid-cols-2 gap-2 pt-2 text-xs">
-                        <!-- Diisi via JS: Cash Wisma, DANA, GoPay, BSI -->
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 2: LAPORAN HARIAN -->
-        <section id="tab-harian" class="tab-content hidden space-y-6">
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
-                <div>
-                    <h2 class="text-xl font-bold text-slate-900">Laporan Tutup Buku Harian</h2>
-                    <p class="text-sm text-slate-500">Pilih tanggal check-in atau tanggal booking untuk rekap harian.</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-3">
-                    <select id="dailyDateField" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-                        <option value="tglBooking">Tanggal Booking</option>
-                        <option value="checkIn">Tanggal Check-In</option>
-                    </select>
-                    <input type="date" id="dailyDateInput" value="2026-12-20" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-                </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-harian"></div>
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 print-shadow-none">
-                <h3 class="font-semibold text-slate-800 mb-3">Rekap Kas Masuk per Metode (<span id="dailyLabelDate">2026-12-20</span>)</h3>
-                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="dailyMethodCards"></div>
-            </div>
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden print-shadow-none">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-left">
-                        <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
-                            <tr>
-                                <th class="px-4 py-3">No</th>
-                                <th class="px-4 py-3">Tamu</th>
-                                <th class="px-4 py-3">Kamar</th>
-                                <th class="px-4 py-3">Masa Inap</th>
-                                <th class="px-4 py-3 text-right">Total</th>
-                                <th class="px-4 py-3 text-right">Dibayar</th>
-                                <th class="px-4 py-3 text-right">Sisa</th>
-                                <th class="px-4 py-3">Metode</th>
-                                <th class="px-4 py-3 text-center">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="dailyTableBody" class="divide-y divide-slate-100"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 3: LAPORAN MINGGUAN -->
-        <section id="tab-mingguan" class="tab-content hidden space-y-6">
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
-                <div>
-                    <h2 class="text-xl font-bold text-slate-900">Laporan Mingguan (7 Hari)</h2>
-                    <p class="text-sm text-slate-500">Rentang aktif: <span id="weeklyRangeLabel" class="font-medium text-slate-700">-</span></p>
-                </div>
-                <input type="date" id="weeklyStartInput" value="2026-12-15" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-mingguan"></div>
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-                    <div class="relative h-64"><canvas id="weeklyBarChart"></canvas></div>
-                </div>
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-                    <h3 class="font-semibold text-slate-800 mb-3">Rekap per Tipe Kamar</h3>
-                    <table class="w-full text-sm">
-                        <tbody id="weeklyRoomTableBody" class="divide-y divide-slate-100"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 4: LAPORAN BULANAN -->
-        <section id="tab-bulanan" class="tab-content hidden space-y-6">
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
-                <div>
-                    <h2 class="text-xl font-bold text-slate-900">Laporan Bulanan</h2>
-                    <p class="text-sm text-slate-500">Tren kas masuk harian dan komposisi status pembayaran.</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <select id="monthlyMonthInput" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-                        <option value="11">November</option>
-                        <option value="12" selected>Desember</option>
-                        <option value="01">Januari</option>
-                    </select>
-                    <select id="monthlyYearInput" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-                        <option value="2026" selected>2026</option>
-                        <option value="2027">2027</option>
-                    </select>
-                </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-bulanan"></div>
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-                    <div class="relative h-64"><canvas id="monthlyTrendChart"></canvas></div>
-                </div>
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
-                    <div class="relative h-48"><canvas id="monthlyStatusChart"></canvas></div>
-                    <div id="monthlyStatusSummary" class="mt-4 space-y-1.5 text-sm"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 5: DATA BOOKING DETAIL -->
-        <section id="tab-data" class="tab-content hidden space-y-4">
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 no-print">
-                <div class="flex flex-wrap items-center gap-2">
-                    <input type="text" id="searchInput" placeholder="Cari nama tamu, kamar, HP..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm w-60">
-                    <select id="filterStatus" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-                        <option value="">Semua Status</option>
-                        <option value="Checked-In">Checked-In</option>
-                        <option value="Checked-Out">Checked-Out</option>
-                        <option value="Paid">Paid</option>
-                        <option value="Confirmed">Confirmed</option>
-                        <option value="Booking">Booking</option>
-                        <option value="Cancelled">Cancelled</option>
-                    </select>
-                    <select id="filterMethod" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-                        <option value="">Semua Metode</option>
-                        <option value="Cash Wisma">Cash Wisma</option>
-                        <option value="DANA">DANA</option>
-                        <option value="GoPay">GoPay</option>
-                        <option value="BSI">BSI</option>
-                    </select>
-                </div>
-                <button onclick="openModal('addModal')" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium cursor-pointer">
-                    <i data-lucide="plus" class="w-4 h-4"></i> Tambah Booking
-                </button>
-            </div>
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-xs text-left">
-                        <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
-                            <tr>
-                                <th class="px-3 py-3">No</th>
-                                <th class="px-3 py-3">Tgl Booking</th>
-                                <th class="px-3 py-3">Nama Tamu</th>
-                                <th class="px-3 py-3">No HP</th>
-                                <th class="px-3 py-3">Tipe</th>
-                                <th class="px-3 py-3">Check-In</th>
-                                <th class="px-3 py-3">Check-Out</th>
-                                <th class="px-3 py-3 text-center">Mlm</th>
-                                <th class="px-3 py-3 text-right">Harga/Mlm</th>
-                                <th class="px-3 py-3 text-right">Extra</th>
-                                <th class="px-3 py-3 text-right">Total</th>
-                                <th class="px-3 py-3 text-right">Dibayar</th>
-                                <th class="px-3 py-3 text-right">Sisa</th>
-                                <th class="px-3 py-3">Metode</th>
-                                <th class="px-3 py-3 text-center">Status</th>
-                                <th class="px-3 py-3">Keterangan</th>
-                                <th class="px-3 py-3 text-center no-print">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="dataTableBody" class="divide-y divide-slate-100"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Modal: Tambah Booking -->
-    <div id="addModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-                <h3 class="text-lg font-bold text-slate-900">Tambah Booking Baru</h3>
-                <button type="button" onclick="closeModal('addModal')" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-            <form id="addBookingForm" class="p-6 space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-700 mb-1">Tanggal & Jam Booking *</label>
-                        <input type="datetime-local" name="tglBooking" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-700 mb-1">Nama Tamu *</label>
-                        <input type="text" name="namaTamu" required placeholder="Cth: Budi Santoso" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-700 mb-1">No. HP / WA</label>
-                        <input type="text" name="noHp" placeholder="0812-xxxx-xxxx" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-700 mb-1">Tipe Kamar *</label>
-                        <select name="tipeKamar" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-                            <option value="Standard">Standard</option>
-                            <option value="Deluxe">Deluxe</option>
-                            <option value="Family">Family</option>
-                            <option value="VIP">VIP</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-700 mb-1">Check-In *</label>
-                        <input type="date" name="checkIn" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-700 mb-1">Check-Out *</label>
-                        <input type="date" name="checkOut" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-700 mb-1">Harga / Malam (Rp) *</label>
-                        <input type="number" name="hargaMalam" required value="350000" min="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-700 mb-1">Extra Bed / Layanan (Rp)</label>
-                        <input type="number" name="extra" value="0" min="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-700 mb-1">Sudah Dibayar / DP (Rp) *</label>
-                        <input type="number" name="dibayar" required value="0" min="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-700 mb-1">Status Booking *</label>
-                        <select name="status" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-                            <option value="Checked-In">Checked-In</option>
-                            <option value="Checked-Out">Checked-Out</option>
-                            <option value="Paid">Paid / Lunas</option>
-                            <option value="Confirmed">Confirmed</option>
-                            <option value="Booking">Booking (Belum Inap)</option>
-                            <option value="Cancelled">Cancelled</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-700 mb-1">Metode Pembayaran *</label>
-                        <select name="metodeBayar" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-                            <option value="Cash Wisma">Cash Wisma (Resepsionis)</option>
-                            <option value="DANA">DANA</option>
-                            <option value="GoPay">GoPay</option>
-                            <option value="BSI">BSI</option>
-                        </select>
-                    </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-medium text-slate-700 mb-1">Keterangan</label>
-                        <input type="text" name="keterangan" placeholder="Catatan tambahan (misal: kamar no 102, request bantal ekstra)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                    </div>
-                </div>
-                <div class="flex justify-end gap-2 pt-4 border-t border-slate-200">
-                    <button type="button" onclick="closeModal('addModal')" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-lg text-sm font-medium bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Simpan Booking</button>
-                </div>
-            </form>
+        <div class="field">
+          <label for="startDate">Dari Tanggal</label>
+          <input type="date" id="startDate" onchange="applyFilters()" />
         </div>
+        <div class="field">
+          <label for="endDate">Sampai Tanggal</label>
+          <input type="date" id="endDate" onchange="applyFilters()" />
+        </div>
+        <div class="field">
+          <label for="methodFilter">Metode Pembayaran</label>
+          <select id="methodFilter" onchange="applyFilters()">
+            <option value="ALL">Semua Metode</option>
+            <option value="RESEPSIONIS">Khusus Resepsionis Wisma</option>
+            <option value="DANA">DANA</option>
+            <option value="GOPAY">GOPAY</option>
+            <option value="BSI">BSI</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="statusFilter">Status Kamar</label>
+          <select id="statusFilter" onchange="applyFilters()">
+            <option value="ALL">Semua Status</option>
+            <option value="CHECK IN">Check In</option>
+            <option value="CHECK OUT">Check Out</option>
+            <option value="CONFIRMED">Confirmed</option>
+            <option value="WAITING FOR PAYMENT">Waiting for Payment</option>
+            <option value="WAITING FOR CONFIRMATION">Waiting for Confirmation</option>
+            <option value="CANCELLED">Cancelled</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="searchInput">Cari Tamu / Kamar / Kode</label>
+          <input type="text" id="searchInput" placeholder="Ketik nama, kamar, kode..." oninput="applyFilters()" />
+        </div>
+      </div>
+
+      <div class="presets">
+        <button class="preset-btn" onclick="setPreset('ALL', this)">Semua Data</button>
+        <button class="preset-btn" onclick="setPreset('TODAY', this)">Hari Ini</button>
+        <button class="preset-btn" onclick="setPreset('LAST7', this)">7 Hari Terakhir</button>
+        <button class="preset-btn" onclick="setPreset('THIS_MONTH', this)">Bulan Ini</button>
+        <button class="preset-btn" onclick="setPreset('TB_15_24', this)">Tutup Buku (15–24)</button>
+        <button class="preset-btn" onclick="setPreset('TB_25_04', this)">Tutup Buku (25–4)</button>
+        <button class="preset-btn" onclick="setPreset('TB_05_14', this)">Tutup Buku (5–14)</button>
+      </div>
     </div>
 
-    <!-- Modal: Import CSV / Copy-Paste Google Sheets -->
-    <div id="importModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl">
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-                <h3 class="text-lg font-bold text-slate-900">Import Data Google Sheets / CSV</h3>
-                <button onclick="closeModal('importModal')" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-            <div class="p-6 space-y-4">
-                <p class="text-xs sm:text-sm text-slate-600">
-                    Anda dapat meng-copy baris langsung dari tab <strong>BOOKING DETAIL</strong> di Google Sheets (format TSV/tab) atau mengunggah file <strong>.csv</strong>. Urutan kolom minimal:
-                    <br><code class="text-[11px] bg-slate-100 px-1.5 py-0.5 rounded block mt-1">No, Tgl Booking, Nama Tamu, No HP, Kamar/Tipe, Check-in, Check-out, Malam, Harga/Malam, Extra, Total, Dibayar, Sisa, Metode, Status, Keterangan</code>
-                </p>
-
-                <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">Upload File CSV</label>
-                    <input type="file" id="csvFileInput" accept=".csv,.tsv,.txt" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">Atau Copy-Paste Langsung dari Google Sheets di Sini:</label>
-                    <textarea id="pasteArea" rows="6" placeholder="Tempel (Ctrl+V) baris data dari Google Sheets di sini..." class="w-full border border-slate-300 rounded-lg p-3 text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
-                </div>
-
-                <div class="flex items-center justify-between pt-3 border-t border-slate-200">
-                    <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
-                        <input type="checkbox" id="replaceDataCheck" class="rounded text-emerald-600 focus:ring-emerald-500">
-                        Ganti seluruh data saat ini (centang jika tidak ingin digabung)
-                    </label>
-                    <div class="flex gap-2">
-                        <button onclick="closeModal('importModal')" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">Batal</button>
-                        <button onclick="processImport()" class="px-5 py-2 rounded-lg text-sm font-medium bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Proses Import</button>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <div id="syncStatus">
+      <span id="statusMessage">Memuat data dari Google Sheets...</span>
+      <span id="lastUpdated"></span>
     </div>
 
-    <!-- Custom Toast Notification (Pengganti alert) -->
-    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50 no-print">
-        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
-        <span id="toastMsg">Pesan notifikasi</span>
+    <!-- Total Nominal & Breakdown Metode Pembayaran -->
+    <div class="section-title">💰 Total Nominal & Pembagian Metode Pembayaran</div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="label">TOTAL NOMINAL (NON-CANCELLED)</div>
+        <div class="value" id="totalValidAmount">Rp 0</div>
+        <div class="sub" id="totalValidCount">0 transaksi aktif • 0 malam</div>
+      </div>
+      <div class="kpi-card kpi-cash">
+        <div class="label">KHUSUS RESEPSIONIS WISMA</div>
+        <div class="value" id="totalResepsionis">Rp 0</div>
+        <div class="sub" id="countResepsionis">0 transaksi</div>
+      </div>
+      <div class="kpi-card kpi-dana">
+        <div class="label">DANA</div>
+        <div class="value" id="totalDana">Rp 0</div>
+        <div class="sub" id="countDana">0 transaksi</div>
+      </div>
+      <div class="kpi-card kpi-gopay">
+        <div class="label">GOPAY</div>
+        <div class="value" id="totalGopay">Rp 0</div>
+        <div class="sub" id="countGopay">0 transaksi</div>
+      </div>
+      <div class="kpi-card kpi-bsi">
+        <div class="label">BSI</div>
+        <div class="value" id="totalBsi">Rp 0</div>
+        <div class="sub" id="countBsi">0 transaksi</div>
+      </div>
     </div>
 
-    <!-- JavaScript Logic -->
-    <script>
-        // ============================================================
-        // 1. DATA SIMULASI AWAL (Mencakup 25 Nov-4 Des, 5-14 Des, 15-24 Des, 25 Des-4 Jan)
-        // ============================================================
-        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyGGeTWgMETqwkegVFKt7nXK9IRwCm8vSZe9-hVzShrK0VIQRHC3nwbnw03041lxSK2/exec';
-        const ACCOUNT_CODES = ['Cash Wisma', 'DANA', 'GoPay', 'BSI'];
+    <!-- Breakdown Status Kamar -->
+    <div class="section-title">🛏️ Pembagian Status Kamar (Klik kartu untuk memfilter)</div>
+    <div class="status-grid">
+      <div class="status-card st-checkin" onclick="quickStatusFilter('CHECK IN')">
+        <div class="s-label">Check In</div>
+        <div class="s-count" id="stCheckInCount">0</div>
+        <div class="s-amount" id="stCheckInAmt">Rp 0</div>
+      </div>
+      <div class="status-card st-checkout" onclick="quickStatusFilter('CHECK OUT')">
+        <div class="s-label">Check Out</div>
+        <div class="s-count" id="stCheckOutCount">0</div>
+        <div class="s-amount" id="stCheckOutAmt">Rp 0</div>
+      </div>
+      <div class="status-card st-confirmed" onclick="quickStatusFilter('CONFIRMED')">
+        <div class="s-label">Confirmed</div>
+        <div class="s-count" id="stConfirmedCount">0</div>
+        <div class="s-amount" id="stConfirmedAmt">Rp 0</div>
+      </div>
+      <div class="status-card st-waitpay" onclick="quickStatusFilter('WAITING FOR PAYMENT')">
+        <div class="s-label">Waiting for Payment</div>
+        <div class="s-count" id="stWaitPayCount">0</div>
+        <div class="s-amount" id="stWaitPayAmt">Rp 0</div>
+      </div>
+      <div class="status-card st-waitconf" onclick="quickStatusFilter('WAITING FOR CONFIRMATION')">
+        <div class="s-label">Waiting for Confirmation</div>
+        <div class="s-count" id="stWaitConfCount">0</div>
+        <div class="s-amount" id="stWaitConfAmt">Rp 0</div>
+      </div>
+      <div class="status-card st-cancelled" onclick="quickStatusFilter('CANCELLED')">
+        <div class="s-label">Cancelled</div>
+        <div class="s-count" id="stCancelledCount">0</div>
+        <div class="s-amount" id="stCancelledAmt">Rp 0</div>
+      </div>
+    </div>
 
-        function parseNumber(val) {
-            if (typeof val === 'number') return isNaN(val) ? 0 : val;
-            const cleaned = String(val || '').replace(/[^\d-]/g, '');
-            return cleaned ? Number(cleaned) : 0;
+    <!-- Tabel Data Tamu -->
+    <div class="table-card">
+      <div class="table-toolbar">
+        <strong>Daftar Tamu Menginap & Periode Malam</strong>
+        <span style="font-size:0.82rem; color:var(--muted);" id="tableCountInfo">Menampilkan 0 baris</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Waktu Pesan</th>
+              <th>Kode</th>
+              <th>Nama Tamu</th>
+              <th>Kamar</th>
+              <th>Check-In</th>
+              <th>Check-Out</th>
+              <th class="text-center">Malam</th>
+              <th class="text-right">Total Bayar</th>
+              <th>Metode Pembayaran</th>
+              <th>Status</th>
+              <th>Kasir</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr>
+              <td colspan="12" class="text-center" style="padding:30px; color:var(--muted);">
+                Memuat data...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SHEET_ID = "1aDL03BlZlH8tiIFYPogj0_s2YfwqF_Hl5J3N7oTskPA";
+    const SHEET_NAME = "DATA_BOOKING";
+    // Menggunakan Google Visualization CSV Export (wajib sheet diset "Anyone with the link can view")
+    const CSV_EXPORT_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+
+    let rawData = [];
+    let filteredData = [];
+
+    const formatRupiah = (num) => {
+      return "Rp " + Math.round(num || 0).toLocaleString("id-ID");
+    };
+
+    // Normalisasi metode pembayaran ke 4 kategori utama
+    function normalizeMethod(raw) {
+      const m = (raw || "").toString().trim().toLowerCase();
+      if (m.includes("dana")) return "DANA";
+      if (m.includes("gopay") || m.includes("go pay")) return "GOPAY";
+      if (m.includes("bsi")) return "BSI";
+      if (m.includes("resepsionis") || m.includes("cash") || m.includes("tunai")) return "RESEPSIONIS";
+      return "RESEPSIONIS";
+    }
+
+    function getMethodLabel(code) {
+      if (code === "RESEPSIONIS") return "Khusus Resepsionis Wisma";
+      return code;
+    }
+
+    // Normalisasi status kamar ke 6 kategori utama
+    function normalizeStatus(raw) {
+      const s = (raw || "").toString().trim().toUpperCase().replace(/_/g, " ");
+      if (s.includes("CHECKED OUT") || s === "CHECK OUT" || s === "CHECKOUT") return "CHECK OUT";
+      if (s.includes("CHECKED IN") || s === "CHECK IN" || s === "CHECKIN") return "CHECK IN";
+      if (s.includes("CONFIRMED") && !s.includes("WAITING")) return "CONFIRMED";
+      if (s.includes("WAITING FOR PAYMENT") || s.includes("WAIT PAYMENT")) return "WAITING FOR PAYMENT";
+      if (s.includes("WAITING FOR CONFIRMATION") || s.includes("WAITING CONFIRMATION")) return "WAITING FOR CONFIRMATION";
+      if (s.includes("CANCEL")) return "CANCELLED";
+      return s || "LAINNYA";
+    }
+
+    function parseNominal(val) {
+      if (typeof val === "number") return val;
+      const cleaned = (val || "").toString().replace(/[^\d.-]/g, "");
+      const num = parseFloat(cleaned);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function parseDateOnly(val) {
+      if (!val) return "";
+      const str = val.toString().trim();
+      const match = str.match(/(\d{4}-\d{2}-\d{2})/);
+      if (match) return match[1];
+      const d = new Date(str);
+      if (isNaN(d.getTime())) return "";
+      return d.toISOString().slice(0, 10);
+    }
+
+    // Parser CSV sederhana & akurat untuk tanda kutip
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (ch === '"') {
+          if (inQuotes && next === '"') { cell += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          row.push(cell); cell = "";
+        } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cell);
+          if (row.some(c => c.trim() !== "")) rows.push(row);
+          row = []; cell = "";
+        } else {
+          cell += ch;
         }
-
-        // Helper normalisasi kode metode pembayaran agar sesuai 4 akun utama
-        function normalizeAccountCode(method) {
-            const m = String(method || '').toLowerCase();
-            if (m.includes('dana')) return 'DANA';
-            if (m.includes('gopay') || m.includes('go-pay')) return 'GoPay';
-            if (m.includes('bsi') || m.includes('syariah') || m.includes('transfer') || m.includes('bca') || m.includes('mandiri')) return 'BSI';
-            return 'Cash Wisma';
-        }
-
-        let bookings = [
-            // Periode 25 Nov - 4 Des 2026
-            { no: 1, tglBooking: '2026-11-26 09:30', namaTamu: 'Darwin Ginting', noHp: '0812-6001-1122', tipeKamar: 'Deluxe', checkIn: '2026-11-28', checkOut: '2026-11-30', malam: 2, hargaMalam: 450000, extra: 0, total: 900000, dibayar: 900000, sisa: 0, metodeBayar: 'BSI', status: 'Checked-Out', keterangan: 'Kamar 201' },
-            { no: 2, tglBooking: '2026-12-01 14:10', namaTamu: 'Siti Rahma', noHp: '0813-7788-9900', tipeKamar: 'Family', checkIn: '2026-12-02', checkOut: '2026-12-04', malam: 2, hargaMalam: 650000, extra: 100000, total: 1400000, dibayar: 1400000, sisa: 0, metodeBayar: 'GoPay', status: 'Paid', keterangan: 'Extra bed 1' },
-            { no: 3, tglBooking: '2026-11-30 11:00', namaTamu: 'Antonius Tarigan', noHp: '0821-3344-5566', tipeKamar: 'Standard', checkIn: '2026-12-03', checkOut: '2026-12-04', malam: 1, hargaMalam: 320000, extra: 0, total: 320000, dibayar: 0, sisa: 320000, metodeBayar: 'Cash Wisma', status: 'Cancelled', keterangan: 'Batal karena cuaca' },
-
-            // Periode 5 Des - 14 Des 2026
-            { no: 4, tglBooking: '2026-12-05 00:15', namaTamu: 'Dewi Sartika', noHp: '0852-9988-7766', tipeKamar: 'VIP', checkIn: '2026-12-06', checkOut: '2026-12-08', malam: 2, hargaMalam: 850000, extra: 150000, total: 1850000, dibayar: 1850000, sisa: 0, metodeBayar: 'BSI', status: 'Checked-Out', keterangan: 'Sarapan tambahan' },
-            { no: 5, tglBooking: '2026-12-07 16:20', namaTamu: 'Andi Gunawan', noHp: '0811-2233-4455', tipeKamar: 'Deluxe', checkIn: '2026-12-09', checkOut: '2026-12-11', malam: 2, hargaMalam: 450000, extra: 0, total: 900000, dibayar: 450000, sisa: 450000, metodeBayar: 'DANA', status: 'Checked-In', keterangan: 'Pelunasan saat check-out' },
-            { no: 6, tglBooking: '2026-12-09 10:05', namaTamu: 'Maria Magdalena', noHp: '0819-8877-6655', tipeKamar: 'Standard', checkIn: '2026-12-11', checkOut: '2026-12-12', malam: 1, hargaMalam: 320000, extra: 0, total: 320000, dibayar: 320000, sisa: 0, metodeBayar: 'GoPay', status: 'Paid', keterangan: 'Pembayaran GoPay' },
-            { no: 7, tglBooking: '2026-12-10 13:45', namaTamu: 'Bambang Pamungkas', noHp: '0812-4455-6677', tipeKamar: 'Family', checkIn: '2026-12-12', checkOut: '2026-12-14', malam: 2, hargaMalam: 650000, extra: 0, total: 1300000, dibayar: 0, sisa: 1300000, metodeBayar: 'BSI', status: 'Cancelled', keterangan: 'Cancelled - refund diproses' },
-
-            // Periode 15 Des - 24 Des 2026 (Termasuk contoh exact 15/12 00:00 inap 30/12)
-            { no: 8, tglBooking: '2026-12-15 00:00', namaTamu: 'Rina Marlina (Contoh Inap 30)', noHp: '0813-9900-1122', tipeKamar: 'VIP', checkIn: '2026-12-30', checkOut: '2026-12-31', malam: 1, hargaMalam: 850000, extra: 0, total: 850000, dibayar: 400000, sisa: 450000, metodeBayar: 'BSI', status: 'Booking', keterangan: 'Pesan 15 Des 00:00, inap 30 Des -> Kolom Booking' },
-            { no: 9, tglBooking: '2026-12-15 00:05', namaTamu: 'Taufik Hidayat', noHp: '0812-3322-1100', tipeKamar: 'Deluxe', checkIn: '2026-12-16', checkOut: '2026-12-18', malam: 2, hargaMalam: 450000, extra: 0, total: 900000, dibayar: 900000, sisa: 0, metodeBayar: 'DANA', status: 'Checked-Out', keterangan: 'Masuk 15-24 (DANA)' },
-            { no: 10, tglBooking: '2026-12-17 09:15', namaTamu: 'Gita Gutawa', noHp: '0852-6677-8899', tipeKamar: 'Family', checkIn: '2026-12-19', checkOut: '2026-12-22', malam: 3, hargaMalam: 650000, extra: 150000, total: 2100000, dibayar: 2100000, sisa: 0, metodeBayar: 'BSI', status: 'Paid', keterangan: 'Rombongan keluarga' },
-            { no: 11, tglBooking: '2026-12-18 15:00', namaTamu: 'Dedi Corbuzier', noHp: '0811-9988-1122', tipeKamar: 'VIP', checkIn: '2026-12-20', checkOut: '2026-12-21', malam: 1, hargaMalam: 850000, extra: 0, total: 850000, dibayar: 0, sisa: 850000, metodeBayar: 'GoPay', status: 'Cancelled', keterangan: 'Cancelled - nominal tetap tercatat' },
-            { no: 12, tglBooking: '2026-12-20 11:30', namaTamu: 'Nadia Vega', noHp: '0821-7766-5544', tipeKamar: 'Standard', checkIn: '2026-12-21', checkOut: '2026-12-23', malam: 2, hargaMalam: 320000, extra: 0, total: 640000, dibayar: 640000, sisa: 0, metodeBayar: 'Cash Wisma', status: 'Checked-In', keterangan: 'Kamar 104' },
-            { no: 13, tglBooking: '2026-12-22 18:20', namaTamu: 'Arif Muhammad', noHp: '0813-4433-2211', tipeKamar: 'Deluxe', checkIn: '2026-12-23', checkOut: '2026-12-25', malam: 2, hargaMalam: 450000, extra: 100000, total: 1000000, dibayar: 1000000, sisa: 0, metodeBayar: 'GoPay', status: 'Checked-In', keterangan: 'Extra bed + selimut' },
-            { no: 14, tglBooking: '2026-12-23 08:10', namaTamu: 'Surya Saputra', noHp: '0812-8899-0011', tipeKamar: 'Family', checkIn: '2027-01-02', checkOut: '2027-01-04', malam: 2, hargaMalam: 650000, extra: 0, total: 1300000, dibayar: 650000, sisa: 650000, metodeBayar: 'DANA', status: 'Confirmed', keterangan: 'Confirmed untuk tahun baru' },
-
-            // Periode 25 Des 2026 - 4 Jan 2027
-            { no: 15, tglBooking: '2026-12-20 12:00', namaTamu: 'Citra Kirana', noHp: '0852-1122-9988', tipeKamar: 'Deluxe', checkIn: '2026-12-26', checkOut: '2026-12-28', malam: 2, hargaMalam: 450000, extra: 0, total: 900000, dibayar: 900000, sisa: 0, metodeBayar: 'BSI', status: 'Paid', keterangan: 'Liburan Natal' },
-            { no: 16, tglBooking: '2026-12-21 14:40', namaTamu: 'Reza Rahadian', noHp: '0811-5544-3322', tipeKamar: 'VIP', checkIn: '2026-12-28', checkOut: '2026-12-31', malam: 3, hargaMalam: 850000, extra: 200000, total: 2750000, dibayar: 2750000, sisa: 0, metodeBayar: 'BSI', status: 'Confirmed', keterangan: 'Paket VIP Akhir Tahun' },
-            { no: 17, tglBooking: '2026-12-23 10:25', namaTamu: 'Mawar Eva', noHp: '0819-3344-5566', tipeKamar: 'Standard', checkIn: '2027-01-01', checkOut: '2027-01-03', malam: 2, hargaMalam: 320000, extra: 0, total: 640000, dibayar: 0, sisa: 640000, metodeBayar: 'Cash Wisma', status: 'Cancelled', keterangan: 'Cancelled - perubahan jadwal' }
-        ];
-
-        // Data Awal Pengeluaran (termasuk contoh Selimut dibeli 3 kali, total 25 pcs, total harga Rp 300.000)
-        let expenses = [
-            { id: 1, tanggal: '2026-12-08', nama: 'Selimut', qty: 10, satuan: 'pcs', hargaSatuan: 12000, total: 120000, sumber: 'Cash Wisma' },
-            { id: 2, tanggal: '2026-12-15', nama: 'Selimut', qty: 8, satuan: 'pcs', hargaSatuan: 12000, total: 96000, sumber: 'DANA' },
-            { id: 3, tanggal: '2026-12-21', nama: 'Selimut', qty: 7, satuan: 'pcs', hargaSatuan: 12000, total: 84000, sumber: 'GoPay' },
-            { id: 4, tanggal: '2026-12-17', nama: 'Token Listrik', qty: 1, satuan: 'paket', hargaSatuan: 200000, total: 200000, sumber: 'BSI' },
-            { id: 5, tanggal: '2026-12-19', nama: 'Sabun Mandi', qty: 20, satuan: 'pcs', hargaSatuan: 4000, total: 80000, sumber: 'Cash Wisma' }
-        ];
-
-        // Chart Instances
-        let charts = {};
-        let currentTab = 'dashboard';
-        let currentBucketFilter = 'ALL';
-        let closingPeriods = [];
-        let selectedPeriodId = '';
-
-        // ============================================================
-        // 1B. LOGIKA SIKLUS TUTUP BUKU 10-HARIAN (5-14, 15-24, 25-4)
-        // ============================================================
-        function pad2(n) { return String(n).padStart(2, '0'); }
-        function formatDateISO(d) {
-            return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-        }
-        function formatDateID(d) {
-            return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-        }
-
-        function buildClosingPeriods(years = [2026, 2027]) {
-            const list = [];
-            years.forEach((year) => {
-                for (let month = 0; month < 12; month++) {
-                    // Periode III: 25 bulan ini s/d 4 bulan berikutnya (otomatis 28/29/30/31 hari)
-                    const p3Start = new Date(year, month, 25, 0, 0, 0);
-                    const p3End = new Date(year, month + 1, 4, 23, 59, 59);
-                    list.push({
-                        id: `P3-${formatDateISO(p3Start)}`,
-                        label: `Periode III (${formatDateID(p3Start)} – ${formatDateID(p3End)})`,
-                        shortLabel: `25/${month + 1} – 4/${((month + 1) % 12) + 1}`,
-                        start: p3Start,
-                        end: p3End,
-                        startISO: formatDateISO(p3Start),
-                        endISO: formatDateISO(p3End)
-                    });
-
-                    // Periode I: 5 - 14 bulan berikutnya
-                    const nextMonthDate = new Date(year, month + 1, 1);
-                    const ny = nextMonthDate.getFullYear();
-                    const nm = nextMonthDate.getMonth();
-                    const p1Start = new Date(ny, nm, 5, 0, 0, 0);
-                    const p1End = new Date(ny, nm, 14, 23, 59, 59);
-                    list.push({
-                        id: `P1-${formatDateISO(p1Start)}`,
-                        label: `Periode I (${formatDateID(p1Start)} – ${formatDateID(p1End)})`,
-                        shortLabel: `5/${nm + 1} – 14/${nm + 1}`,
-                        start: p1Start,
-                        end: p1End,
-                        startISO: formatDateISO(p1Start),
-                        endISO: formatDateISO(p1End)
-                    });
-
-                    // Periode II: 15 - 24 bulan berikutnya
-                    const p2Start = new Date(ny, nm, 15, 0, 0, 0);
-                    const p2End = new Date(ny, nm, 24, 23, 59, 59);
-                    list.push({
-                        id: `P2-${formatDateISO(p2Start)}`,
-                        label: `Periode II (${formatDateID(p2Start)} – ${formatDateID(p2End)})`,
-                        shortLabel: `15/${nm + 1} – 24/${nm + 1}`,
-                        start: p2Start,
-                        end: p2End,
-                        startISO: formatDateISO(p2Start),
-                        endISO: formatDateISO(p2End)
-                    });
-                }
-            });
-            // Deduplicate & sort by start timestamp
-            const map = new Map();
-            list.forEach(p => map.set(p.id, p));
-            return Array.from(map.values()).sort((a, b) => a.start - b.start);
-        }
-
-        function parseBookingDateTime(str) {
-            if (!str) return null;
-            const normalized = str.includes('T') ? str : str.replace(' ', 'T');
-            const withTime = /^\d{4}-\d{2}-\d{2}$/.test(normalized) ? `${normalized}T00:00:00` : normalized;
-            const d = new Date(withTime);
-            return isNaN(d.getTime()) ? null : d;
-        }
-
-        function isDateInPeriod(dateStr, period) {
-            const d = parseBookingDateTime(dateStr);
-            if (!d) return false;
-            return d >= period.start && d <= period.end;
-        }
-
-        function classifyBookingForPeriod(b, period) {
-            const statusNorm = (b.status || '').trim().toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ');
-            const isCancelled = statusNorm === 'cancelled' || statusNorm === 'cancel' || statusNorm === 'batal';
-            const isRealizedStatus = statusNorm === 'check in' || statusNorm === 'checked in' || statusNorm === 'check out' || statusNorm === 'checked out';
-            const isBookingStatus = ['confirmed', 'waiting for confirmation', 'waiting for payment', 'booking', 'pending'].includes(statusNorm);
-
-            // Tarik tanggal berdasarkan masa inap: tgl_checkin atau tgl_checkout yang berada di rentang periode
-            const checkInInPeriod = isDateInPeriod(b.checkIn, period);
-            const checkOutInPeriod = isDateInPeriod(b.checkOut, period);
-            const stayInPeriod = checkInInPeriod || checkOutInPeriod;
-            const bookedInPeriod = isDateInPeriod(b.tglBooking, period);
-            const checkInDateObj = parseBookingDateTime(b.checkIn);
-
-            if (isCancelled) {
-                if (stayInPeriod || bookedInPeriod) {
-                    return {
-                        bucket: 'CANCELLED',
-                        label: 'Cancelled (Terpisah)',
-                        badgeClass: 'bg-rose-100 text-rose-800 border border-rose-200',
-                        reason: `Status CANCELLED: nominal total_bayar tetap tercatat, tidak masuk hitungan.`
-                    };
-                }
-                return null;
-            }
-
-            // Yang boleh masuk hitungan pendapatan tutup buku HANYA CHECK IN dan CHECK OUT
-            if (stayInPeriod && isRealizedStatus) {
-                return {
-                    bucket: 'REALIZED',
-                    label: 'Masuk Hitungan',
-                    badgeClass: 'bg-emerald-100 text-emerald-800 border border-emerald-200',
-                    reason: `Masa inap (${b.checkIn} s/d ${b.checkOut}) masuk periode & status ${b.status}.`
-                };
-            }
-
-            // Status CONFIRMED / WAITING FOR CONFIRMATION / WAITING FOR PAYMENT masuk ke Kolom Booking
-            if ((stayInPeriod || bookedInPeriod) && isBookingStatus) {
-                return {
-                    bucket: 'BOOKING',
-                    label: 'Kolom Booking',
-                    badgeClass: 'bg-amber-100 text-amber-800 border border-amber-200',
-                    reason: `Status ${b.status} dipisahkan ke Kolom Booking.`
-                };
-            }
-
-            // Pesan di periode ini untuk masa inap di periode berikutnya
-            if (bookedInPeriod && checkInDateObj && checkInDateObj > period.end) {
-                return {
-                    bucket: 'BOOKING',
-                    label: 'Kolom Booking',
-                    badgeClass: 'bg-amber-100 text-amber-800 border border-amber-200',
-                    reason: `Pesan ${(b.tglBooking || '').slice(0, 10)}, inap ${b.checkIn} (di luar periode) -> masuk Kolom Booking.`
-                };
-            }
-
-            return null;
-        }
-
-        function getPeriodDatesArray(period) {
-            const arr = [];
-            const cur = new Date(period.start.getFullYear(), period.start.getMonth(), period.start.getDate());
-            const end = new Date(period.end.getFullYear(), period.end.getMonth(), period.end.getDate());
-            while (cur <= end) {
-                arr.push(formatDateISO(cur));
-                cur.setDate(cur.getDate() + 1);
-            }
-            return arr;
-        }
-
-        function stepPeriod(delta) {
-            const idx = closingPeriods.findIndex(p => p.id === selectedPeriodId);
-            if (idx === -1) return;
-            const nextIdx = Math.max(0, Math.min(closingPeriods.length - 1, idx + delta));
-            selectedPeriodId = closingPeriods[nextIdx].id;
-            document.getElementById('periodSelect').value = selectedPeriodId;
-            renderDashboard();
-        }
-
-        function initPeriodSelector() {
-            closingPeriods = buildClosingPeriods([2026, 2027]);
-            const select = document.getElementById('periodSelect');
-            select.innerHTML = closingPeriods.map(p => `<option value="${p.id}">${p.label}</option>`).join('');
-
-            // Default ke Periode II (15 Des - 24 Des 2026) sesuai tanggal saat ini
-            const defaultPeriod = closingPeriods.find(p => p.id === 'P2-2026-12-15') || closingPeriods[0];
-            selectedPeriodId = defaultPeriod.id;
-            select.value = selectedPeriodId;
-
-            select.addEventListener('change', (e) => {
-                selectedPeriodId = e.target.value;
-                renderDashboard();
-            });
-        }
-
-        // Helper: Format Rupiah
-        const formatRp = (num) => {
-            return new Intl.NumberFormat('id-ID', {
-                style: 'currency',
-                currency: 'IDR',
-                minimumFractionDigits: 0
-            }).format(num || 0);
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell);
+        if (row.some(c => c.trim() !== "")) rows.push(row);
+      }
+      if (rows.length < 2) return [];
+      const headers = rows[0].map(h => h.trim());
+      return rows.slice(1).map(r => {
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = (r[idx] || "").trim(); });
+        return {
+          waktu_pesan: obj.waktu_pesan || "",
+          kode_pesanan: obj.kode_pesanan || "",
+          nama_tamu: obj.nama_tamu || obj.nama_pemesan || "",
+          nomor_kamar: obj.nomor_kamar || "",
+          nama_kamar: obj.nama_kamar || "",
+          kode_kamar: obj.kode_kamar || "",
+          tgl_checkin: parseDateOnly(obj.tgl_checkin),
+          tgl_checkout: parseDateOnly(obj.tgl_checkout),
+          malam: parseInt(obj.malam, 10) || 1,
+          total_bayar: parseNominal(obj.total_bayar),
+          metode_raw: obj.metode_pembayaran || "",
+          metode_norm: normalizeMethod(obj.metode_pembayaran),
+          status_raw: obj.status_pesanan || "",
+          status_norm: normalizeStatus(obj.status_pesanan),
+          kasir: obj["KASIR PROSES"] || obj.kasir_proses || ""
         };
+      });
+    }
 
-        // Helper: Toast Notification
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastMsg').textContent = msg;
-            toast.classList.remove('translate-y-20', 'opacity-0');
-            setTimeout(() => {
-                toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
+    async function fetchSheetData() {
+      const statusEl = document.getElementById("statusMessage");
+      statusEl.textContent = "⏳ Mengambil data terbaru dari Google Sheets...";
+      try {
+        const res = await fetch(CSV_EXPORT_URL + "&_t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const csvText = await res.text();
+        rawData = parseCSV(csvText);
+        statusEl.textContent = `✅ Terhubung ke Google Sheets (${rawData.length} baris data dimuat).`;
+        document.getElementById("lastUpdated").textContent = "Diperbarui: " + new Date().toLocaleTimeString("id-ID");
+        applyFilters();
+      } catch (err) {
+        statusEl.innerHTML = `⚠️ Gagal memuat langsung (pastikan akses Google Sheet <b>Anyone with the link can view</b> atau gunakan tombol <b>Upload CSV</b>).`;
+        console.error(err);
+      }
+    }
+
+    function handleCSVUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        rawData = parseCSV(e.target.result);
+        document.getElementById("statusMessage").textContent = `✅ File CSV dimuat (${rawData.length} baris data).`;
+        document.getElementById("lastUpdated").textContent = "File: " + file.name;
+        applyFilters();
+      };
+      reader.readAsText(file);
+    }
+
+    function toYMD(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function setPreset(type, btn) {
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+
+      const startEl = document.getElementById("startDate");
+      const endEl = document.getElementById("endDate");
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+
+      if (type === "ALL") {
+        startEl.value = "";
+        endEl.value = "";
+      } else if (type === "TODAY") {
+        const t = toYMD(now);
+        startEl.value = t;
+        endEl.value = t;
+      } else if (type === "LAST7") {
+        const s = new Date(now);
+        s.setDate(s.getDate() - 6);
+        startEl.value = toYMD(s);
+        endEl.value = toYMD(now);
+      } else if (type === "THIS_MONTH") {
+        startEl.value = toYMD(new Date(y, m, 1));
+        endEl.value = toYMD(new Date(y, m + 1, 0));
+      } else if (type === "TB_15_24") {
+        startEl.value = toYMD(new Date(y, m, 15));
+        endEl.value = toYMD(new Date(y, m, 24));
+      } else if (type === "TB_25_04") {
+        startEl.value = toYMD(new Date(y, m, 25));
+        endEl.value = toYMD(new Date(y, m + 1, 4));
+      } else if (type === "TB_05_14") {
+        startEl.value = toYMD(new Date(y, m, 5));
+        endEl.value = toYMD(new Date(y, m, 14));
+      }
+      applyFilters();
+    }
+
+    function quickStatusFilter(status) {
+      const sel = document.getElementById("statusFilter");
+      sel.value = sel.value === status ? "ALL" : status;
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const basis = document.getElementById("dateBasis").value;
+      const startDate = document.getElementById("startDate").value;
+      const endDate = document.getElementById("endDate").value;
+      const methodFilter = document.getElementById("methodFilter").value;
+      const statusFilter = document.getElementById("statusFilter").value;
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      // Subtitle
+      const sub = document.getElementById("periodSubtitle");
+      if (startDate || endDate) {
+        sub.textContent = `Periode: ${startDate || "Awal"} s/d ${endDate || "Sekarang"} (Basis: ${basis.replace("_", " ")})`;
+      } else {
+        sub.textContent = "Menampilkan semua periode data dari Google Sheets (DATA_BOOKING)";
+      }
+
+      // Filter tanggal dulu untuk menghitung ringkasan status & metode secara akurat
+      const dateFiltered = rawData.filter(item => {
+        const d = basis === "waktu_pesan" ? parseDateOnly(item.waktu_pesan) : item[basis];
+        if (startDate && (!d || d < startDate)) return false;
+        if (endDate && (!d || d > endDate)) return false;
+        return true;
+      });
+
+      filteredData = dateFiltered.filter(item => {
+        if (methodFilter !== "ALL" && item.metode_norm !== methodFilter) return false;
+        if (statusFilter !== "ALL" && item.status_norm !== statusFilter) return false;
+        if (q) {
+          const hay = `${item.nama_tamu} ${item.kode_pesanan} ${item.nomor_kamar} ${item.nama_kamar} ${item.kasir}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      updateSummary(filteredData);
+      renderTable(filteredData);
+    }
+
+    function updateSummary(rows) {
+      let validTotal = 0, validCount = 0, totalNights = 0;
+      const methods = {
+        RESEPSIONIS: { sum: 0, count: 0 },
+        DANA: { sum: 0, count: 0 },
+        GOPAY: { sum: 0, count: 0 },
+        BSI: { sum: 0, count: 0 }
+      };
+      const statuses = {
+        "CHECK IN": { sum: 0, count: 0 },
+        "CHECK OUT": { sum: 0, count: 0 },
+        "CONFIRMED": { sum: 0, count: 0 },
+        "WAITING FOR PAYMENT": { sum: 0, count: 0 },
+        "WAITING FOR CONFIRMATION": { sum: 0, count: 0 },
+        "CANCELLED": { sum: 0, count: 0 }
+      };
+
+      rows.forEach(r => {
+        if (statuses[r.status_norm]) {
+          statuses[r.status_norm].count++;
+          statuses[r.status_norm].sum += r.total_bayar;
         }
 
-        // Helper: Status Badge
-        function getStatusBadge(status) {
-            const s = (status || '').toLowerCase();
-            if (['lunas', 'paid', 'checked-out', 'checked-in'].includes(s)) {
-                return `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">${status}</span>`;
-            }
-            if (['dp', 'confirmed', 'booking'].includes(s)) {
-                return `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">${status}</span>`;
-            }
-            return `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">${status}</span>`;
+        // Cancelled tidak dihitung dalam total nominal pendapatan & metode pembayaran
+        if (r.status_norm !== "CANCELLED") {
+          validTotal += r.total_bayar;
+          validCount++;
+          totalNights += r.malam;
+          if (methods[r.metode_norm]) {
+            methods[r.metode_norm].sum += r.total_bayar;
+            methods[r.metode_norm].count++;
+          }
         }
-
-        // Helper: Render KPI Cards (untuk tab Harian/Mingguan/Bulanan)
-        function renderKPICards(containerId, data) {
-            const totalPendapatan = data.reduce((sum, b) => sum + b.total, 0);
-            const totalDibayar = data.reduce((sum, b) => sum + b.dibayar, 0);
-            const totalSisa = data.reduce((sum, b) => sum + b.sisa, 0);
-            const totalTransaksi = data.length;
-
-            document.getElementById(containerId).innerHTML = `
-                <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 print-shadow-none">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Pendapatan</span>
-                        <div class="p-2 bg-slate-100 rounded-lg text-slate-600"><i data-lucide="banknote" class="w-4 h-4"></i></div>
-                    </div>
-                    <div class="text-xl sm:text-2xl font-bold text-slate-900">${formatRp(totalPendapatan)}</div>
-                    <p class="text-xs text-slate-400 mt-1">Akumulasi total tagihan</p>
-                </div>
-                <div class="bg-white rounded-xl p-5 shadow-sm border border-emerald-200 bg-gradient-to-br from-white to-emerald-50/40 print-shadow-none">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-medium text-emerald-700 uppercase tracking-wider">Masuk Kas (Dibayar)</span>
-                        <div class="p-2 bg-emerald-100 rounded-lg text-emerald-700"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>
-                    </div>
-                    <div class="text-xl sm:text-2xl font-bold text-emerald-700">${formatRp(totalDibayar)}</div>
-                    <p class="text-xs text-emerald-600/80 mt-1">${totalPendapatan > 0 ? Math.round((totalDibayar/totalPendapatan)*100) : 0}% terkumpul</p>
-                </div>
-                <div class="bg-white rounded-xl p-5 shadow-sm border border-rose-200 bg-gradient-to-br from-white to-rose-50/40 print-shadow-none">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-medium text-rose-700 uppercase tracking-wider">Sisa Piutang</span>
-                        <div class="p-2 bg-rose-100 rounded-lg text-rose-700"><i data-lucide="clock" class="w-4 h-4"></i></div>
-                    </div>
-                    <div class="text-xl sm:text-2xl font-bold text-rose-700">${formatRp(totalSisa)}</div>
-                    <p class="text-xs text-rose-600/80 mt-1">Belum lunas / sisa DP</p>
-                </div>
-                <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 print-shadow-none">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Jumlah Transaksi</span>
-                        <div class="p-2 bg-blue-50 rounded-lg text-blue-600"><i data-lucide="bed" class="w-4 h-4"></i></div>
-                    </div>
-                    <div class="text-xl sm:text-2xl font-bold text-slate-900">${totalTransaksi} <span class="text-sm font-normal text-slate-500">Booking</span></div>
-                    <p class="text-xs text-slate-400 mt-1">${data.reduce((s,b)=>s+(b.malam||0),0)} total malam terisi</p>
-                </div>
-            `;
-            lucide.createIcons();
-        }
-
-        // ============================================================
-        // 2. RENDER TAB TUTUP BUKU 10-HARIAN
-        // ============================================================
-        function renderDashboard() {
-            const period = closingPeriods.find(p => p.id === selectedPeriodId) || closingPeriods[0];
-            if (!period) return;
-
-            document.getElementById('periodRangeDesc').textContent =
-                `Rentang: ${formatDateID(period.start)} (00:00:00 WIB) s/d ${formatDateID(period.end)} (23:59:59 WIB)`;
-            document.getElementById('printPeriodSubtitle').textContent = period.label;
-
-            // Render quick buttons for surrounding 6 periods
-            const idx = closingPeriods.findIndex(p => p.id === period.id);
-            const quickSlice = closingPeriods.slice(Math.max(0, idx - 2), Math.min(closingPeriods.length, idx + 4));
-            document.getElementById('quickPeriodButtons').innerHTML = quickSlice.map(p => {
-                const active = p.id === period.id;
-                return `<button onclick="selectQuickPeriod('${p.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${active ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${p.shortLabel}</button>`;
-            }).join('');
-
-            // Classify bookings
-            const classified = [];
-            bookings.forEach(b => {
-                const info = classifyBookingForPeriod(b, period);
-                if (info) classified.push({ booking: b, ...info });
-            });
-
-            const realized = classified.filter(x => x.bucket === 'REALIZED');
-            const bookingCol = classified.filter(x => x.bucket === 'BOOKING');
-            const cancelledCol = classified.filter(x => x.bucket === 'CANCELLED');
-
-            const sumRealized = realized.reduce((s, x) => s + (x.booking.total || 0), 0);
-            const sumBooking = bookingCol.reduce((s, x) => s + (x.booking.total || 0), 0);
-            const sumCancelled = cancelledCol.reduce((s, x) => s + (x.booking.total || 0), 0);
-            const totalMalamAktif = realized.reduce((s, x) => s + (x.booking.malam || 0), 0);
-
-            // KPI Cards
-            document.getElementById('kpi-tutup-buku').innerHTML = `
-                <div class="bg-white rounded-xl p-5 shadow-sm border-2 border-emerald-500/40 bg-gradient-to-br from-white to-emerald-50/50 print-shadow-none">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-semibold text-emerald-800 uppercase tracking-wider">Pendapatan Tutup Buku</span>
-                        <div class="p-2 bg-emerald-100 rounded-lg text-emerald-700"><i data-lucide="wallet" class="w-4 h-4"></i></div>
-                    </div>
-                    <div class="text-xl sm:text-2xl font-bold text-emerald-700">${formatRp(sumRealized)}</div>
-                    <p class="text-xs text-emerald-700/80 mt-1">${realized.length} transaksi masuk hitungan</p>
-                </div>
-                <div class="bg-white rounded-xl p-5 shadow-sm border border-amber-300 bg-gradient-to-br from-white to-amber-50/50 print-shadow-none">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-semibold text-amber-800 uppercase tracking-wider">Kolom Booking</span>
-                        <div class="p-2 bg-amber-100 rounded-lg text-amber-700"><i data-lucide="calendar-clock" class="w-4 h-4"></i></div>
-                    </div>
-                    <div class="text-xl sm:text-2xl font-bold text-amber-700">${formatRp(sumBooking)}</div>
-                    <p class="text-xs text-amber-700/80 mt-1">${bookingCol.length} booking belum masuk inap</p>
-                </div>
-                <div class="bg-white rounded-xl p-5 shadow-sm border border-rose-300 bg-gradient-to-br from-white to-rose-50/50 print-shadow-none">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-semibold text-rose-800 uppercase tracking-wider">Kolom Cancelled</span>
-                        <div class="p-2 bg-rose-100 rounded-lg text-rose-700"><i data-lucide="x-circle" class="w-4 h-4"></i></div>
-                    </div>
-                    <div class="text-xl sm:text-2xl font-bold text-rose-700">${formatRp(sumCancelled)}</div>
-                    <p class="text-xs text-rose-700/80 mt-1">${cancelledCol.length} batal (di luar hitungan)</p>
-                </div>
-                <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 print-shadow-none">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Total & Okupansi</span>
-                        <div class="p-2 bg-slate-100 rounded-lg text-slate-700"><i data-lucide="bed-double" class="w-4 h-4"></i></div>
-                    </div>
-                    <div class="text-xl sm:text-2xl font-bold text-slate-900">${classified.length} <span class="text-sm font-normal text-slate-500">Data</span></div>
-                    <p class="text-xs text-slate-500 mt-1">${totalMalamAktif} malam aktif terisi</p>
-                </div>
-            `;
-
-            // Rekonsiliasi panel
-            document.getElementById('recRealized').textContent = formatRp(sumRealized);
-            document.getElementById('recBooking').textContent = formatRp(sumBooking);
-            document.getElementById('recCancelled').textContent = formatRp(sumCancelled);
-
-            const methodTotals = {};
-            ACCOUNT_CODES.forEach(acc => { methodTotals[acc] = 0; });
-            realized.forEach(x => {
-                const m = normalizeAccountCode(x.booking.metodeBayar);
-                // Gunakan total_bayar (b.total) untuk rekonsiliasi tutup buku
-                methodTotals[m] = (methodTotals[m] || 0) + (x.booking.total || 0);
-            });
-            const mSummary = Object.entries(methodTotals).map(([k, v]) => `${k}: ${formatRp(v)}`).join(' • ');
-            document.getElementById('recMethodsSummary').textContent = mSummary || 'Belum ada kas masuk';
-
-            const recListEl = document.getElementById('recMethodBreakdownList');
-            if (recListEl) {
-                recListEl.innerHTML = ACCOUNT_CODES.map(acc => `
-                    <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
-                        <span class="text-slate-600 font-medium">${acc === 'Cash Wisma' ? 'Resepsionis / Cash' : acc}</span>
-                        <span class="font-bold text-slate-900">${formatRp(methodTotals[acc] || 0)}</span>
-                    </div>
-                `).join('');
-            }
-
-            lucide.createIcons();
-        }
-
-        function selectQuickPeriod(id) {
-            selectedPeriodId = id;
-            document.getElementById('periodSelect').value = id;
-            renderDashboard();
-        }
-
-        // Bucket filter buttons
-        document.querySelectorAll('.bucket-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                currentBucketFilter = btn.dataset.bucket;
-                document.querySelectorAll('.bucket-btn').forEach(b => {
-                    b.classList.remove('ring-2', 'ring-slate-900', 'bg-slate-900', 'text-white');
-                });
-                btn.classList.add('ring-2', 'ring-slate-900');
-                renderDashboard();
-            });
-        });
-
-        // ============================================================
-        // 3. RENDER TAB LAPORAN HARIAN
-        // ============================================================
-        function renderHarian() {
-            const dateVal = document.getElementById('dailyDateInput').value;
-            const field = document.getElementById('dailyDateField').value;
-            document.getElementById('dailyLabelDate').textContent = dateVal;
-
-            const filtered = bookings.filter(b => b[field] === dateVal);
-            renderKPICards('kpi-harian', filtered);
-
-            // Rekap Metode Bayar Harian
-            const methodList = ACCOUNT_CODES;
-            const dailyMethods = document.getElementById('dailyMethodCards');
-            dailyMethods.innerHTML = methodList.map(m => {
-                const sum = filtered.filter(b => normalizeAccountCode(b.metodeBayar) === m).reduce((s, b) => s + b.dibayar, 0);
-                return `
-                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
-                        <p class="text-xs text-slate-500 font-medium">${m}</p>
-                        <p class="text-base font-bold text-slate-800 mt-1">${formatRp(sum)}</p>
-                    </div>
-                `;
-            }).join('');
-
-            const tbody = document.getElementById('dailyTableBody');
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">Tidak ada transaksi pada tanggal ${dateVal}.</td></tr>`;
-                return;
-            }
-            tbody.innerHTML = filtered.map(b => `
-                <tr class="hover:bg-slate-50">
-                    <td class="px-4 py-3 text-slate-500">${b.no}</td>
-                    <td class="px-4 py-3 font-medium text-slate-900">${b.namaTamu}</td>
-                    <td class="px-4 py-3">${b.tipeKamar}</td>
-                    <td class="px-4 py-3 text-xs text-slate-600">${b.checkIn} s/d ${b.checkOut}</td>
-                    <td class="px-4 py-3 text-right font-medium">${formatRp(b.total)}</td>
-                    <td class="px-4 py-3 text-right text-emerald-700 font-semibold">${formatRp(b.dibayar)}</td>
-                    <td class="px-4 py-3 text-right ${b.sisa > 0 ? 'text-rose-600 font-medium' : 'text-slate-400'}">${formatRp(b.sisa)}</td>
-                    <td class="px-4 py-3">${b.metodeBayar}</td>
-                    <td class="px-4 py-3 text-center">${getStatusBadge(b.status)}</td>
-                </tr>
-            `).join('');
-        }
-
-        // ============================================================
-        // 4. RENDER TAB LAPORAN MINGGUAN (7 HARI)
-        // ============================================================
-        function renderMingguan() {
-            const startStr = document.getElementById('weeklyStartInput')?.value;
-            if (!startStr) return;
-            const startDate = new Date(`${startStr}T00:00:00`);
-            const days = [];
-            for (let i = 0; i < 7; i++) {
-                const d = new Date(startDate);
-                d.setDate(startDate.getDate() + i);
-                days.push(formatDateISO(d));
-            }
-            const endStr = days[6];
-            document.getElementById('weeklyRangeLabel').textContent = `${startStr} s/d ${endStr}`;
-
-            const filtered = bookings.filter(b => b.checkIn >= startStr && b.checkIn <= endStr);
-            renderKPICards('kpi-mingguan', filtered);
-
-            // Chart pendapatan per hari (7 hari)
-            const dailyTotals = days.map(d =>
-                filtered.filter(b => b.checkIn === d).reduce((s, b) => s + (b.total || 0), 0)
-            );
-            if (charts.weeklyBar) charts.weeklyBar.destroy();
-            charts.weeklyBar = new Chart(document.getElementById('weeklyBarChart'), {
-                type: 'bar',
-                data: {
-                    labels: days.map(d => d.slice(5)),
-                    datasets: [{
-                        label: 'Total Pendapatan (Rp)',
-                        data: dailyTotals,
-                        backgroundColor: '#059669',
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: { y: { beginAtZero: true } }
-                }
-            });
-
-            // Rekap per Tipe Kamar
-            const roomMap = {};
-            filtered.forEach(b => {
-                const r = b.tipeKamar || 'Lainnya';
-                if (!roomMap[r]) roomMap[r] = { count: 0, total: 0 };
-                roomMap[r].count += 1;
-                roomMap[r].total += b.total || 0;
-            });
-            const roomBody = document.getElementById('weeklyRoomTableBody');
-            const entries = Object.entries(roomMap);
-            roomBody.innerHTML = entries.length === 0
-                ? `<tr><td class="py-4 text-center text-slate-400 text-xs">Tidak ada data pada minggu ini.</td></tr>`
-                : entries.map(([room, val]) => `
-                    <tr>
-                        <td class="py-2.5 font-medium text-slate-800">${room} <span class="text-xs text-slate-400">(${val.count}x)</span></td>
-                        <td class="py-2.5 text-right font-semibold text-emerald-700">${formatRp(val.total)}</td>
-                    </tr>
-                `).join('');
-        }
-
-        // ============================================================
-        // 5. RENDER TAB LAPORAN BULANAN
-        // ============================================================
-        function renderBulanan() {
-            const month = document.getElementById('monthlyMonthInput')?.value || '12';
-            const year = document.getElementById('monthlyYearInput')?.value || '2026';
-            const prefix = `${year}-${month}`;
-
-            const filtered = bookings.filter(b => (b.checkIn || '').startsWith(prefix) || (b.tglBooking || '').startsWith(prefix));
-            renderKPICards('kpi-bulanan', filtered);
-
-            // Jumlah hari di bulan terpilih
-            const daysInMonth = new Date(Number(year), Number(month), 0).getDate();
-            const labels = [];
-            const series = [];
-            for (let d = 1; d <= daysInMonth; d++) {
-                const iso = `${prefix}-${pad2(d)}`;
-                labels.push(String(d));
-                series.push(filtered.filter(b => b.checkIn === iso).reduce((s, b) => s + (b.dibayar || 0), 0));
-            }
-
-            if (charts.monthlyTrend) charts.monthlyTrend.destroy();
-            charts.monthlyTrend = new Chart(document.getElementById('monthlyTrendChart'), {
-                type: 'line',
-                data: {
-                    labels,
-                    datasets: [{
-                        label: 'Kas Masuk Harian (Rp)',
-                        data: series,
-                        borderColor: '#059669',
-                        backgroundColor: 'rgba(16, 185, 129, 0.12)',
-                        fill: true,
-                        tension: 0.3
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: { y: { beginAtZero: true } }
-                }
-            });
-
-            // Komposisi Status
-            const statusMap = {};
-            filtered.forEach(b => {
-                const s = b.status || 'Lainnya';
-                statusMap[s] = (statusMap[s] || 0) + 1;
-            });
-            const sLabels = Object.keys(statusMap);
-            const sValues = Object.values(statusMap);
-
-            if (charts.monthlyStatus) charts.monthlyStatus.destroy();
-            charts.monthlyStatus = new Chart(document.getElementById('monthlyStatusChart'), {
-                type: 'doughnut',
-                data: {
-                    labels: sLabels.length ? sLabels : ['Tidak ada data'],
-                    datasets: [{
-                        data: sValues.length ? sValues : [1],
-                        backgroundColor: ['#059669', '#10b981', '#f59e0b', '#3b82f6', '#e11d48', '#64748b']
-                    }]
-                },
-                options: { responsive: true, maintainAspectRatio: false }
-            });
-
-            document.getElementById('monthlyStatusSummary').innerHTML = sLabels.map((lbl, idx) => `
-                <div class="flex justify-between text-xs">
-                    <span class="text-slate-600">${lbl}</span>
-                    <span class="font-semibold text-slate-900">${sValues[idx]} booking</span>
-                </div>
-            `).join('') || `<p class="text-xs text-slate-400 text-center">Belum ada transaksi bulan ini.</p>`;
-        }
-
-        // ============================================================
-        // 6. RENDER TAB DATA BOOKING DETAIL
-        // ============================================================
-        function renderDataTable() {
-            const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
-            const fStatus = document.getElementById('filterStatus')?.value || '';
-            const fMethod = document.getElementById('filterMethod')?.value || '';
-
-            const rows = bookings.filter(b => {
-                const matchQ = !q ||
-                    (b.namaTamu || '').toLowerCase().includes(q) ||
-                    (b.tipeKamar || '').toLowerCase().includes(q) ||
-                    (b.noHp || '').toLowerCase().includes(q);
-                const matchS = !fStatus || (b.status || '').toLowerCase() === fStatus.toLowerCase();
-                const matchM = !fMethod || normalizeAccountCode(b.metodeBayar) === fMethod;
-                return matchQ && matchS && matchM;
-            });
-
-            const tbody = document.getElementById('dataTableBody');
-            if (!tbody) return;
-            if (rows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="17" class="px-4 py-8 text-center text-slate-400">Tidak ada data booking yang sesuai filter.</td></tr>`;
-                return;
-            }
-            tbody.innerHTML = rows.map(b => `
-                <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2.5 text-slate-500">${b.no}</td>
-                    <td class="px-3 py-2.5 font-mono text-slate-600 whitespace-nowrap">${b.tglBooking || '-'}</td>
-                    <td class="px-3 py-2.5 font-semibold text-slate-900 whitespace-nowrap">${b.namaTamu}</td>
-                    <td class="px-3 py-2.5 text-slate-600 whitespace-nowrap">${b.noHp || '-'}</td>
-                    <td class="px-3 py-2.5">${b.tipeKamar}</td>
-                    <td class="px-3 py-2.5 whitespace-nowrap">${b.checkIn}</td>
-                    <td class="px-3 py-2.5 whitespace-nowrap">${b.checkOut}</td>
-                    <td class="px-3 py-2.5 text-center">${b.malam}</td>
-                    <td class="px-3 py-2.5 text-right whitespace-nowrap">${formatRp(b.hargaMalam)}</td>
-                    <td class="px-3 py-2.5 text-right whitespace-nowrap">${formatRp(b.extra)}</td>
-                    <td class="px-3 py-2.5 text-right font-semibold whitespace-nowrap">${formatRp(b.total)}</td>
-                    <td class="px-3 py-2.5 text-right text-emerald-700 font-semibold whitespace-nowrap">${formatRp(b.dibayar)}</td>
-                    <td class="px-3 py-2.5 text-right ${b.sisa > 0 ? 'text-rose-600 font-medium' : 'text-slate-400'} whitespace-nowrap">${formatRp(b.sisa)}</td>
-                    <td class="px-3 py-2.5 whitespace-nowrap">${b.metodeBayar}</td>
-                    <td class="px-3 py-2.5 text-center whitespace-nowrap">${getStatusBadge(b.status)}</td>
-                    <td class="px-3 py-2.5 text-slate-500 max-w-[180px] truncate" title="${b.keterangan || ''}">${b.keterangan || '-'}</td>
-                    <td class="px-3 py-2.5 text-center no-print">
-                        <button onclick="deleteBooking(${b.no})" class="text-rose-500 hover:text-rose-700 p-1 cursor-pointer" title="Hapus">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
-            lucide.createIcons();
-        }
-
-        function deleteBooking(no) {
-            bookings = bookings.filter(b => b.no !== no);
-            refreshAll();
-            showToast('Data booking dihapus.');
-        }
-
-        // ============================================================
-        // 6B. LOGIKA TAB PENGELUARAN (INPUT & HISTORY + SUMMARY BARANG)
-        // ============================================================
-        function updateExpenseTotalPreview() {
-            const qty = Number(document.getElementById('expQty')?.value) || 0;
-            const harga = Number(document.getElementById('expHargaSatuan')?.value) || 0;
-            const display = document.getElementById('expTotalDisplay');
-            if (display) display.value = formatRp(qty * harga);
-        }
-
-        function renderPengeluaran() {
-            // Update datalist autocomplete nama barang
-            const uniqueNames = [...new Set(expenses.map(e => e.nama))];
-            const datalist = document.getElementById('expenseItemSuggestions');
-            if (datalist) {
-                datalist.innerHTML = uniqueNames.map(n => `<option value="${n}">`).join('');
-            }
-
-            // Summary Pembelian Barang (dikelompokkan berdasarkan nama, case-insensitive)
-            const grouped = {};
-            expenses.forEach(e => {
-                const key = (e.nama || '').trim().toLowerCase();
-                if (!grouped[key]) {
-                    grouped[key] = { nama: e.nama.trim(), count: 0, totalQty: 0, satuan: e.satuan || 'pcs', totalHarga: 0 };
-                }
-                grouped[key].count += 1;
-                grouped[key].totalQty += Number(e.qty) || 0;
-                grouped[key].totalHarga += Number(e.total) || 0;
-            });
-
-            const grandTotal = expenses.reduce((s, e) => s + (Number(e.total) || 0), 0);
-            const badge = document.getElementById('expGrandTotalBadge');
-            if (badge) badge.textContent = `Total Pengeluaran: ${formatRp(grandTotal)}`;
-
-            const summaryContainer = document.getElementById('expenseSummaryCards');
-            if (summaryContainer) {
-                const entries = Object.values(grouped).sort((a, b) => b.totalHarga - a.totalHarga);
-                if (entries.length === 0) {
-                    summaryContainer.innerHTML = `<div class="col-span-full text-center text-slate-400 text-sm py-6">Belum ada data pembelian barang.</div>`;
-                } else {
-                    summaryContainer.innerHTML = entries.map(item => `
-                        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between gap-2">
-                            <div class="flex items-start justify-between gap-2">
-                                <h4 class="font-bold text-slate-900 text-sm">${item.nama}</h4>
-                                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 whitespace-nowrap">${item.count}x dibeli</span>
-                            </div>
-                            <p class="text-xs text-slate-600">
-                                Total pembelian: <strong class="text-slate-900">${item.totalQty} ${item.satuan}</strong> dengan total harga <strong class="text-rose-700">${formatRp(item.totalHarga)}</strong>
-                            </p>
-                        </div>
-                    `).join('');
-                }
-            }
-
-            // Tabel History Pengeluaran
-            const filterSrc = document.getElementById('expFilterSource')?.value || '';
-            const rows = filterSrc ? expenses.filter(e => e.sumber === filterSrc) : expenses;
-            const tbody = document.getElementById('expenseHistoryBody');
-            if (tbody) {
-                if (rows.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Tidak ada riwayat pengeluaran.</td></tr>`;
-                } else {
-                    tbody.innerHTML = rows.map(e => `
-                        <tr class="hover:bg-slate-50">
-                            <td class="px-4 py-3 text-xs font-mono text-slate-700">${e.tanggal}</td>
-                            <td class="px-4 py-3 font-semibold text-slate-900">${e.nama}</td>
-                            <td class="px-4 py-3 text-center">${e.qty} ${e.satuan || 'pcs'}</td>
-                            <td class="px-4 py-3 text-right">${formatRp(e.hargaSatuan)}</td>
-                            <td class="px-4 py-3 text-right font-bold text-rose-700">${formatRp(e.total)}</td>
-                            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-800">${e.sumber}</span></td>
-                            <td class="px-4 py-3 text-center no-print">
-                                <button onclick="deleteExpense(${e.id})" class="text-rose-500 hover:text-rose-700 p-1 cursor-pointer" title="Hapus">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
-                            </td>
-                        </tr>
-                    `).join('');
-                }
-            }
-            lucide.createIcons();
-        }
-
-        function deleteExpense(id) {
-            expenses = expenses.filter(e => e.id !== id);
-            refreshAll();
-            showToast('Data pengeluaran dihapus.');
-        }
-
-        document.getElementById('expQty')?.addEventListener('input', updateExpenseTotalPreview);
-        document.getElementById('expHargaSatuan')?.addEventListener('input', updateExpenseTotalPreview);
-        document.getElementById('expFilterSource')?.addEventListener('change', renderPengeluaran);
-
-        document.getElementById('expenseForm')?.addEventListener('submit', function(e) {
-            e.preventDefault();
-            const fd = new FormData(this);
-            const qty = Math.max(1, Number(fd.get('qty')) || 1);
-            const hargaSatuan = Math.max(0, Number(fd.get('hargaSatuan')) || 0);
-            const total = qty * hargaSatuan;
-
-            expenses.unshift({
-                id: Date.now(),
-                tanggal: fd.get('tanggal'),
-                nama: String(fd.get('nama') || '').trim(),
-                qty,
-                satuan: String(fd.get('satuan') || 'pcs').trim(),
-                hargaSatuan,
-                total,
-                sumber: fd.get('sumber')
-            });
-
-            this.reset();
-            document.getElementById('expTanggal').value = '2026-12-23';
-            document.getElementById('expQty').value = '1';
-            document.getElementById('expSatuan').value = 'pcs';
-            updateExpenseTotalPreview();
-            refreshAll();
-            showToast('Pengeluaran berhasil disimpan!');
-        });
-
-        // Sub-tab switcher Pengeluaran
-        document.querySelectorAll('.exp-subtab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.exp-subtab-btn').forEach(b => {
-                    b.classList.remove('active', 'bg-white', 'text-slate-900', 'shadow-sm');
-                    b.classList.add('text-slate-600');
-                });
-                btn.classList.add('active', 'bg-white', 'text-slate-900', 'shadow-sm');
-                btn.classList.remove('text-slate-600');
-                document.querySelectorAll('.exp-subtab-content').forEach(c => c.classList.add('hidden'));
-                document.getElementById(`exp-subtab-${btn.dataset.subtab}`).classList.remove('hidden');
-                renderPengeluaran();
-            });
-        });
-
-        // ============================================================
-        // 7. TAMBAH BOOKING, SINKRONISASI SHEETS, IMPORT & EXPORT CSV
-        // ============================================================
-        document.getElementById('addBookingForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const fd = new FormData(this);
-            const ci = new Date(fd.get('checkIn'));
-            const co = new Date(fd.get('checkOut'));
-            const malam = Math.max(1, Math.round((co - ci) / (1000 * 60 * 60 * 24)));
-            const hargaMalam = Number(fd.get('hargaMalam')) || 0;
-            const extra = Number(fd.get('extra')) || 0;
-            const total = (malam * hargaMalam) + extra;
-            const dibayar = Number(fd.get('dibayar')) || 0;
-            const sisa = Math.max(0, total - dibayar);
-            const status = fd.get('status') || (sisa === 0 ? 'Paid' : (dibayar > 0 ? 'Confirmed' : 'Booking'));
-            const rawBooking = String(fd.get('tglBooking') || '').replace('T', ' ');
-
-            bookings.unshift({
-                no: bookings.length + 1,
-                tglBooking: rawBooking,
-                namaTamu: fd.get('namaTamu'),
-                noHp: fd.get('noHp'),
-                tipeKamar: fd.get('tipeKamar'),
-                checkIn: fd.get('checkIn'),
-                checkOut: fd.get('checkOut'),
-                malam,
-                hargaMalam,
-                extra,
-                total,
-                dibayar,
-                sisa,
-                metodeBayar: fd.get('metodeBayar'),
-                status,
-                keterangan: fd.get('keterangan')
-            });
-
-            this.reset();
-            closeModal('addModal');
-            refreshAll();
-            showToast('Booking baru berhasil ditambahkan!');
-        });
-
-        async function syncFromGoogleSheets() {
-            const btn = document.getElementById('syncBtn');
-            const originalHtml = btn ? btn.innerHTML : '';
-            if (btn) {
-                btn.disabled = true;
-                btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menyinkronkan...</span>`;
-                lucide.createIcons();
-            }
-
-            try {
-                const res = await fetch(GOOGLE_SCRIPT_URL);
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const data = await res.json();
-
-                // Membaca struktur JSON persis dari Code.gs Anda tanpa perlu mengubah Code.gs:
-                // 1) Ambil daftar activeBookings dari doGet()
-                const rows = Array.isArray(data)
-                    ? data
-                    : (data.allBookings || data.activeBookings || data.bookings || data.data || []);
-
-                if (Array.isArray(rows) && rows.length > 0) {
-                    // 2) Jika baris dari activeBookings belum memiliki total_bayar / metode_pembayaran,
-                    //    ambil detail lengkapnya menggunakan endpoint bawaan ?action=get_invoice&q=KODE_PESANAN
-                    const detailedRows = await Promise.all(rows.map(async (r) => {
-                        if (r.total_bayar !== undefined && r.metode_pembayaran !== undefined) {
-                            return r;
-                        }
-                        const kode = String(r.kode_pesanan || r.no_invoice || '').trim();
-                        if (!kode) return r;
-                        try {
-                            const invRes = await fetch(`${GOOGLE_SCRIPT_URL}?action=get_invoice&q=${encodeURIComponent(kode)}`);
-                            if (!invRes.ok) return r;
-                            const invData = await invRes.json();
-                            if (invData && invData.status === 'ok' && invData.invoice) {
-                                return { ...r, ...invData.invoice };
-                            }
-                        } catch (e) {
-                            // Abaikan jika gagal mengambil satu invoice, tetap gunakan data dasar
-                        }
-                        return r;
-                    }));
-
-                    bookings = detailedRows.map((r, i) => {
-                        const total = parseNumber(r.total_bayar ?? r.total ?? r.Total ?? 0);
-                        const statusRaw = String(r.status_pesanan ?? r.status_booking ?? r.status ?? 'WAITING FOR CONFIRMATION').toUpperCase();
-                        const isCancelled = statusRaw === 'CANCELLED' || statusRaw === 'CANCEL' || statusRaw === 'BATAL';
-                        const isPaidStatus = ['CONFIRMED', 'CHECK IN', 'CHECK OUT', 'PAID', 'LUNAS'].includes(statusRaw);
-                        const dibayar = isCancelled ? 0 : (isPaidStatus ? total : parseNumber(r.dibayar ?? r.dp ?? 0));
-                        const sisa = Math.max(0, total - dibayar);
-
-                        // Normalisasi status untuk klasifikasi tutup buku
-                        let statusLabel = statusRaw;
-                        if (statusRaw === 'WAITING FOR PAYMENT' || statusRaw === 'WAITING FOR CONFIRMATION') {
-                            statusLabel = 'Booking';
-                        } else if (statusRaw === 'CHECK IN') {
-                            statusLabel = 'Checked-In';
-                        } else if (statusRaw === 'CHECK OUT') {
-                            statusLabel = 'Checked-Out';
-                        } else if (statusRaw === 'CONFIRMED') {
-                            statusLabel = 'Confirmed';
-                        } else if (statusRaw === 'CANCELLED') {
-                            statusLabel = 'Cancelled';
-                        }
-
-                        const ketParts = [];
-                        if (r.kode_pesanan) ketParts.push(r.kode_pesanan);
-                        if (r.nomor_kamar) ketParts.push(`Kamar ${r.nomor_kamar}`);
-                        if (r.kasir) ketParts.push(`Kasir: ${r.kasir}`);
-
-                        return {
-                            no: i + 1,
-                            tglBooking: String(r.waktu_pesan ?? r.tglBooking ?? r.tgl_checkin ?? '').replace('T', ' ').slice(0, 16),
-                            namaTamu: r.nama_tamu ?? r.nama_pemesan ?? r.namaTamu ?? r.kode_pesanan ?? 'Tamu',
-                            noHp: String(r.no_hp_tamu ?? r.no_hp_pemesan ?? r.noHp ?? ''),
-                            tipeKamar: r.nama_kamar ?? (r.nomor_kamar ? `Kamar ${r.nomor_kamar}` : (r.tipeKamar ?? 'Standard')),
-                            checkIn: String(r.tgl_checkin ?? r.checkIn ?? '').slice(0, 10),
-                            checkOut: String(r.tgl_checkout ?? r.checkOut ?? '').slice(0, 10),
-                            malam: parseNumber(r.malam) || 1,
-                            hargaMalam: parseNumber(r.tarif_per_malam ?? r.hargaMalam ?? 0),
-                            extra: parseNumber(r.extra ?? 0),
-                            total,
-                            dibayar,
-                            sisa,
-                            metodeBayar: r.metode_pembayaran ?? r.metodeBayar ?? 'Cash Wisma',
-                            status: statusLabel,
-                            keterangan: ketParts.join(' • ') || (r.keterangan ?? '')
-                        };
-                    });
-
-                    refreshAll();
-                    showToast(`Sinkronisasi berhasil! ${bookings.length} data booking dimuat dari Code.gs.`);
-                } else {
-                    showToast('Koneksi berhasil, tetapi belum ada baris data di activeBookings.');
-                }
-            } catch (err) {
-                console.error('Sync error:', err);
-                showToast('Gagal sinkronisasi dari Google Sheets. Pastikan Web App di-deploy "Anyone".');
-            } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerHTML = originalHtml;
-                    lucide.createIcons();
-                }
-            }
-        }
-
-        function exportCurrentReportCSV() {
-            const headers = ['No','Tgl Booking','Nama Tamu','No HP','Tipe Kamar','Check-in','Check-out','Malam','Harga/Malam','Extra','Total Tagihan','Dibayar','Sisa','Metode Bayar','Status','Keterangan'];
-            const rows = bookings.map(b => [
-                b.no, b.tglBooking, `"${b.namaTamu}"`, b.noHp, b.tipeKamar, b.checkIn, b.checkOut, b.malam, b.hargaMalam, b.extra, b.total, b.dibayar, b.sisa, b.metodeBayar, b.status, `"${b.keterangan || ''}"`
-            ]);
-            const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = `Laporan_Wisma_Brastagi_${currentTab}.csv`;
-            link.click();
-            showToast('File CSV berhasil diunduh!');
-        }
-
-        // ============================================================
-        // 8. MODAL & TAB NAVIGATION
-        // ============================================================
-        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-        function refreshAll() {
-            renderDashboard();
-            renderPengeluaran();
-            renderHarian();
-            renderMingguan();
-            renderBulanan();
-            renderDataTable();
-        }
-
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.tab-btn').forEach(b => {
-                    b.classList.remove('active', 'border-emerald-500', 'text-emerald-400');
-                    b.classList.add('border-transparent', 'text-slate-300');
-                });
-                btn.classList.add('active', 'border-emerald-500', 'text-emerald-400');
-                btn.classList.remove('border-transparent', 'text-slate-300');
-
-                currentTab = btn.dataset.tab;
-                document.querySelectorAll('.tab-content').forEach(s => s.classList.add('hidden'));
-                document.getElementById(`tab-${currentTab}`).classList.remove('hidden');
-                document.getElementById('printReportTitle').textContent = btn.textContent.trim();
-                refreshAll();
-            });
-        });
-
-        // Event Listeners Filter
-        ['dailyDateInput', 'dailyDateField'].forEach(id => document.getElementById(id).addEventListener('change', renderHarian));
-        document.getElementById('weeklyStartInput').addEventListener('change', renderMingguan);
-        ['monthlyMonthInput', 'monthlyYearInput'].forEach(id => document.getElementById(id).addEventListener('change', renderBulanan));
-        ['searchInput', 'filterStatus', 'filterMethod'].forEach(id => document.getElementById(id).addEventListener('input', renderDataTable));
-
-        // Initial Load
-        window.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('printDate').textContent = new Date().toLocaleString('id-ID');
-            initPeriodSelector();
-            lucide.createIcons();
-            refreshAll();
-        });
-    </script>
+      });
+
+      document.getElementById("totalValidAmount").textContent = formatRupiah(validTotal);
+      document.getElementById("totalValidCount").textContent = `${validCount} transaksi aktif • ${totalNights} malam`;
+
+      document.getElementById("totalResepsionis").textContent = formatRupiah(methods.RESEPSIONIS.sum);
+      document.getElementById("countResepsionis").textContent = `${methods.RESEPSIONIS.count} transaksi`;
+
+      document.getElementById("totalDana").textContent = formatRupiah(methods.DANA.sum);
+      document.getElementById("countDana").textContent = `${methods.DANA.count} transaksi`;
+
+      document.getElementById("totalGopay").textContent = formatRupiah(methods.GOPAY.sum);
+      document.getElementById("countGopay").textContent = `${methods.GOPAY.count} transaksi`;
+
+      document.getElementById("totalBsi").textContent = formatRupiah(methods.BSI.sum);
+      document.getElementById("countBsi").textContent = `${methods.BSI.count} transaksi`;
+
+      const mapStatusUI = [
+        ["CHECK IN", "stCheckInCount", "stCheckInAmt"],
+        ["CHECK OUT", "stCheckOutCount", "stCheckOutAmt"],
+        ["CONFIRMED", "stConfirmedCount", "stConfirmedAmt"],
+        ["WAITING FOR PAYMENT", "stWaitPayCount", "stWaitPayAmt"],
+        ["WAITING FOR CONFIRMATION", "stWaitConfCount", "stWaitConfAmt"],
+        ["CANCELLED", "stCancelledCount", "stCancelledAmt"]
+      ];
+      mapStatusUI.forEach(([key, cId, aId]) => {
+        document.getElementById(cId).textContent = `${statuses[key].count} Tamu`;
+        document.getElementById(aId).textContent = formatRupiah(statuses[key].sum);
+      });
+    }
+
+    function getStatusBadge(status) {
+      switch (status) {
+        case "CHECK IN": return `<span class="badge b-checkin">CHECK IN</span>`;
+        case "CHECK OUT": return `<span class="badge b-checkout">CHECK OUT</span>`;
+        case "CONFIRMED": return `<span class="badge b-confirmed">CONFIRMED</span>`;
+        case "WAITING FOR PAYMENT": return `<span class="badge b-waitpay">WAITING PAYMENT</span>`;
+        case "WAITING FOR CONFIRMATION": return `<span class="badge b-waitconf">WAITING CONFIRM</span>`;
+        case "CANCELLED": return `<span class="badge b-cancelled">CANCELLED</span>`;
+        default: return `<span class="badge b-other">${status}</span>`;
+      }
+    }
+
+    function renderTable(rows) {
+      const tbody = document.getElementById("tableBody");
+      document.getElementById("tableCountInfo").textContent = `Menampilkan ${rows.length} baris`;
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" class="text-center" style="padding:28px; color:var(--muted);">Tidak ada data tamu pada filter ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td style="white-space:nowrap;">${r.waktu_pesan}</td>
+          <td style="white-space:nowrap; font-weight:600;">${r.kode_pesanan}</td>
+          <td><strong>${r.nama_tamu}</strong></td>
+          <td style="white-space:nowrap;">${r.nomor_kamar} <span style="color:var(--muted); font-size:0.78rem;">(${r.nama_kamar})</span></td>
+          <td style="white-space:nowrap;">${r.tgl_checkin}</td>
+          <td style="white-space:nowrap;">${r.tgl_checkout}</td>
+          <td class="text-center"><strong>${r.malam}</strong></td>
+          <td class="text-right" style="white-space:nowrap; font-weight:700;">${formatRupiah(r.total_bayar)}</td>
+          <td><span class="method-pill">${getMethodLabel(r.metode_norm)}</span></td>
+          <td>${getStatusBadge(r.status_norm)}</td>
+          <td>${r.kasir}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportFilteredCSV() {
+      if (filteredData.length === 0) return alert("Tidak ada data untuk di-export.");
+      const header = ["No", "Waktu Pesan", "Kode Pesanan", "Nama Tamu", "No Kamar", "Nama Kamar", "Check-In", "Check-Out", "Malam", "Total Bayar", "Metode Pembayaran", "Status", "Kasir"];
+      const lines = [header.join(",")];
+      filteredData.forEach((r, i) => {
+        lines.push([
+          i + 1,
+          `"${r.waktu_pesan}"`,
+          `"${r.kode_pesanan}"`,
+          `"${r.nama_tamu.replace(/"/g, '""')}"`,
+          `"${r.nomor_kamar}"`,
+          `"${r.nama_kamar}"`,
+          r.tgl_checkin,
+          r.tgl_checkout,
+          r.malam,
+          r.total_bayar,
+          `"${getMethodLabel(r.metode_norm)}"`,
+          `"${r.status_norm}"`,
+          `"${r.kasir}"`
+        ].join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `laporan-wisma-${toYMD(new Date())}.csv`;
+      a.click();
+    }
+
+    // Load otomatis saat halaman dibuka
+    fetchSheetData();
+  </script>
 </body>
 </html>
