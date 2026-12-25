@@ -35,7 +35,7 @@
       padding: 20px;
     }
 
-    .container { max-width: 1320px; margin: 0 auto; }
+    .container { max-width: 1360px; margin: 0 auto; }
 
     /* Header */
     .header {
@@ -135,7 +135,7 @@
 
     /* Status Notice */
     #syncStatus {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--muted);
       margin-bottom: 14px;
       display: flex;
@@ -169,7 +169,10 @@
       padding: 16px 18px;
       box-shadow: var(--shadow);
       border-top: 4px solid var(--primary);
+      cursor: pointer;
+      transition: transform 0.12s;
     }
+    .kpi-card:hover { transform: translateY(-2px); }
     .kpi-card .label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
     .kpi-card .value { font-size: 1.45rem; font-weight: 800; margin: 4px 0; color: var(--text); }
     .kpi-card .sub { font-size: 0.78rem; color: var(--muted); }
@@ -228,7 +231,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.84rem;
-      min-width: 900px;
+      min-width: 960px;
     }
     thead th {
       background: #f8fafc;
@@ -292,7 +295,7 @@
         <p id="periodSubtitle">Menampilkan semua periode data dari Google Sheets (DATA_BOOKING)</p>
       </div>
       <div class="header-actions">
-        <button class="btn btn-primary" onclick="fetchSheetData()">🔄 Refresh Data</button>
+        <button class="btn btn-primary" onclick="loadData()">🔄 Refresh Data</button>
         <label class="btn" style="cursor:pointer;">
           📂 Upload CSV
           <input type="file" id="csvFileInput" accept=".csv" style="display:none;" onchange="handleCSVUpload(event)" />
@@ -350,7 +353,7 @@
       </div>
 
       <div class="presets">
-        <button class="preset-btn" onclick="setPreset('ALL', this)">Semua Data</button>
+        <button class="preset-btn active" onclick="setPreset('ALL', this)">Semua Data</button>
         <button class="preset-btn" onclick="setPreset('TODAY', this)">Hari Ini</button>
         <button class="preset-btn" onclick="setPreset('LAST7', this)">7 Hari Terakhir</button>
         <button class="preset-btn" onclick="setPreset('THIS_MONTH', this)">Bulan Ini</button>
@@ -361,34 +364,34 @@
     </div>
 
     <div id="syncStatus">
-      <span id="statusMessage">Memuat data dari Google Sheets...</span>
+      <span id="statusMessage">Memuat data dari Apps Script...</span>
       <span id="lastUpdated"></span>
     </div>
 
     <!-- Total Nominal & Breakdown Metode Pembayaran -->
-    <div class="section-title">💰 Total Nominal & Pembagian Metode Pembayaran</div>
+    <div class="section-title">💰 Total Nominal & Pembagian Metode Pembayaran (Klik kartu untuk memfilter)</div>
     <div class="kpi-grid">
-      <div class="kpi-card">
+      <div class="kpi-card" onclick="quickMethodFilter('ALL')">
         <div class="label">TOTAL NOMINAL (NON-CANCELLED)</div>
         <div class="value" id="totalValidAmount">Rp 0</div>
         <div class="sub" id="totalValidCount">0 transaksi aktif • 0 malam</div>
       </div>
-      <div class="kpi-card kpi-cash">
+      <div class="kpi-card kpi-cash" onclick="quickMethodFilter('RESEPSIONIS')">
         <div class="label">KHUSUS RESEPSIONIS WISMA</div>
         <div class="value" id="totalResepsionis">Rp 0</div>
         <div class="sub" id="countResepsionis">0 transaksi</div>
       </div>
-      <div class="kpi-card kpi-dana">
+      <div class="kpi-card kpi-dana" onclick="quickMethodFilter('DANA')">
         <div class="label">DANA</div>
         <div class="value" id="totalDana">Rp 0</div>
         <div class="sub" id="countDana">0 transaksi</div>
       </div>
-      <div class="kpi-card kpi-gopay">
+      <div class="kpi-card kpi-gopay" onclick="quickMethodFilter('GOPAY')">
         <div class="label">GOPAY</div>
         <div class="value" id="totalGopay">Rp 0</div>
         <div class="sub" id="countGopay">0 transaksi</div>
       </div>
-      <div class="kpi-card kpi-bsi">
+      <div class="kpi-card kpi-bsi" onclick="quickMethodFilter('BSI')">
         <div class="label">BSI</div>
         <div class="value" id="totalBsi">Rp 0</div>
         <div class="sub" id="countBsi">0 transaksi</div>
@@ -400,32 +403,32 @@
     <div class="status-grid">
       <div class="status-card st-checkin" onclick="quickStatusFilter('CHECK IN')">
         <div class="s-label">Check In</div>
-        <div class="s-count" id="stCheckInCount">0</div>
+        <div class="s-count" id="stCheckInCount">0 Tamu</div>
         <div class="s-amount" id="stCheckInAmt">Rp 0</div>
       </div>
       <div class="status-card st-checkout" onclick="quickStatusFilter('CHECK OUT')">
         <div class="s-label">Check Out</div>
-        <div class="s-count" id="stCheckOutCount">0</div>
+        <div class="s-count" id="stCheckOutCount">0 Tamu</div>
         <div class="s-amount" id="stCheckOutAmt">Rp 0</div>
       </div>
       <div class="status-card st-confirmed" onclick="quickStatusFilter('CONFIRMED')">
         <div class="s-label">Confirmed</div>
-        <div class="s-count" id="stConfirmedCount">0</div>
+        <div class="s-count" id="stConfirmedCount">0 Tamu</div>
         <div class="s-amount" id="stConfirmedAmt">Rp 0</div>
       </div>
       <div class="status-card st-waitpay" onclick="quickStatusFilter('WAITING FOR PAYMENT')">
         <div class="s-label">Waiting for Payment</div>
-        <div class="s-count" id="stWaitPayCount">0</div>
+        <div class="s-count" id="stWaitPayCount">0 Tamu</div>
         <div class="s-amount" id="stWaitPayAmt">Rp 0</div>
       </div>
       <div class="status-card st-waitconf" onclick="quickStatusFilter('WAITING FOR CONFIRMATION')">
         <div class="s-label">Waiting for Confirmation</div>
-        <div class="s-count" id="stWaitConfCount">0</div>
+        <div class="s-count" id="stWaitConfCount">0 Tamu</div>
         <div class="s-amount" id="stWaitConfAmt">Rp 0</div>
       </div>
       <div class="status-card st-cancelled" onclick="quickStatusFilter('CANCELLED')">
         <div class="s-label">Cancelled</div>
-        <div class="s-count" id="stCancelledCount">0</div>
+        <div class="s-count" id="stCancelledCount">0 Tamu</div>
         <div class="s-amount" id="stCancelledAmt">Rp 0</div>
       </div>
     </div>
@@ -467,25 +470,18 @@
   </div>
 
   <script>
-    const SHEET_ID = "1aDL03BlZlH8tiIFYPogj0_s2YfwqF_Hl5J3N7oTskPA";
-    const SHEET_NAME = "DATA_BOOKING";
-    // Menggunakan Google Visualization CSV Export (wajib sheet diset "Anyone with the link can view")
-    const CSV_EXPORT_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby7c7D8IjPeSgBtFvG3nu7gqR9TRg8V3syQNThGItSsukeym4YPDMFLIeP3dlNrOq3fCg/exec";
 
     let rawData = [];
     let filteredData = [];
 
-    const formatRupiah = (num) => {
-      return "Rp " + Math.round(num || 0).toLocaleString("id-ID");
-    };
+    const formatRupiah = (num) => "Rp " + Math.round(num || 0).toLocaleString("id-ID");
 
-    // Normalisasi metode pembayaran ke 4 kategori utama
     function normalizeMethod(raw) {
       const m = (raw || "").toString().trim().toLowerCase();
       if (m.includes("dana")) return "DANA";
       if (m.includes("gopay") || m.includes("go pay")) return "GOPAY";
       if (m.includes("bsi")) return "BSI";
-      if (m.includes("resepsionis") || m.includes("cash") || m.includes("tunai")) return "RESEPSIONIS";
       return "RESEPSIONIS";
     }
 
@@ -494,7 +490,6 @@
       return code;
     }
 
-    // Normalisasi status kamar ke 6 kategori utama
     function normalizeStatus(raw) {
       const s = (raw || "").toString().trim().toUpperCase().replace(/_/g, " ");
       if (s.includes("CHECKED OUT") || s === "CHECK OUT" || s === "CHECKOUT") return "CHECK OUT";
@@ -507,7 +502,7 @@
     }
 
     function parseNominal(val) {
-      if (typeof val === "number") return val;
+      if (typeof val === "number") return isNaN(val) ? 0 : val;
       const cleaned = (val || "").toString().replace(/[^\d.-]/g, "");
       const num = parseFloat(cleaned);
       return isNaN(num) ? 0 : num;
@@ -523,7 +518,83 @@
       return d.toISOString().slice(0, 10);
     }
 
-    // Parser CSV sederhana & akurat untuk tanda kutip
+    function mapRecord(obj) {
+      const metodeRaw = obj.metode_raw || obj.metode_pembayaran || "";
+      const statusRaw = obj.status_raw || obj.status_pesanan || "";
+      return {
+        waktu_pesan: String(obj.waktu_pesan || "").trim(),
+        kode_pesanan: String(obj.kode_pesanan || "").trim(),
+        nama_tamu: String(obj.nama_tamu || obj.nama_pemesan || "").trim(),
+        nomor_kamar: String(obj.nomor_kamar || "").trim(),
+        nama_kamar: String(obj.nama_kamar || "").trim(),
+        tgl_checkin: parseDateOnly(obj.tgl_checkin),
+        tgl_checkout: parseDateOnly(obj.tgl_checkout),
+        malam: parseInt(obj.malam, 10) || 1,
+        total_bayar: parseNominal(obj.total_bayar),
+        metode_raw: metodeRaw,
+        metode_norm: obj.metode_norm ? normalizeMethod(obj.metode_norm) : normalizeMethod(metodeRaw),
+        status_raw: statusRaw,
+        status_norm: obj.status_norm ? normalizeStatus(obj.status_norm) : normalizeStatus(statusRaw),
+        kasir: String(obj.kasir || obj["KASIR PROSES"] || obj.kasir_proses || "").trim()
+      };
+    }
+
+    function fetchJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = "wismaCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error("Timeout mengambil data dari Apps Script"));
+        }, 15000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = (data) => {
+          cleanup();
+          resolve(data);
+        };
+
+        script.src = `${url}${url.includes("?") ? "&" : "?"}callback=${cbName}&_t=${Date.now()}`;
+        script.onerror = () => {
+          cleanup();
+          reject(new Error("Gagal memuat JSONP dari Apps Script"));
+        };
+        document.body.appendChild(script);
+      });
+    }
+
+    async function loadData() {
+      const statusEl = document.getElementById("statusMessage");
+      statusEl.textContent = "⏳ Mengambil data terbaru dari Google Apps Script...";
+      try {
+        let data;
+        try {
+          const res = await fetch(`${APPS_SCRIPT_URL}?_t=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          data = await res.json();
+        } catch (fetchErr) {
+          // Fallback ke JSONP jika CORS memblokir fetch()
+          data = await fetchJsonp(APPS_SCRIPT_URL);
+        }
+
+        const rows = Array.isArray(data) ? data : (data.rows || data.data || []);
+        if (!Array.isArray(rows)) throw new Error("Format respons tidak sesuai");
+
+        rawData = rows.map(mapRecord);
+        statusEl.textContent = `✅ Terhubung ke Apps Script (${rawData.length} baris data dimuat).`;
+        document.getElementById("lastUpdated").textContent = "Diperbarui: " + new Date().toLocaleTimeString("id-ID");
+        applyFilters();
+      } catch (err) {
+        statusEl.innerHTML = `⚠️ Gagal memuat dari Apps Script (${err.message}). Anda tetap bisa menggunakan tombol <b>Upload CSV</b>.`;
+        console.error(err);
+      }
+    }
+
     function parseCSV(text) {
       const rows = [];
       let row = [], cell = "", inQuotes = false;
@@ -552,41 +623,8 @@
       return rows.slice(1).map(r => {
         const obj = {};
         headers.forEach((h, idx) => { obj[h] = (r[idx] || "").trim(); });
-        return {
-          waktu_pesan: obj.waktu_pesan || "",
-          kode_pesanan: obj.kode_pesanan || "",
-          nama_tamu: obj.nama_tamu || obj.nama_pemesan || "",
-          nomor_kamar: obj.nomor_kamar || "",
-          nama_kamar: obj.nama_kamar || "",
-          kode_kamar: obj.kode_kamar || "",
-          tgl_checkin: parseDateOnly(obj.tgl_checkin),
-          tgl_checkout: parseDateOnly(obj.tgl_checkout),
-          malam: parseInt(obj.malam, 10) || 1,
-          total_bayar: parseNominal(obj.total_bayar),
-          metode_raw: obj.metode_pembayaran || "",
-          metode_norm: normalizeMethod(obj.metode_pembayaran),
-          status_raw: obj.status_pesanan || "",
-          status_norm: normalizeStatus(obj.status_pesanan),
-          kasir: obj["KASIR PROSES"] || obj.kasir_proses || ""
-        };
+        return mapRecord(obj);
       });
-    }
-
-    async function fetchSheetData() {
-      const statusEl = document.getElementById("statusMessage");
-      statusEl.textContent = "⏳ Mengambil data terbaru dari Google Sheets...";
-      try {
-        const res = await fetch(CSV_EXPORT_URL + "&_t=" + Date.now());
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const csvText = await res.text();
-        rawData = parseCSV(csvText);
-        statusEl.textContent = `✅ Terhubung ke Google Sheets (${rawData.length} baris data dimuat).`;
-        document.getElementById("lastUpdated").textContent = "Diperbarui: " + new Date().toLocaleTimeString("id-ID");
-        applyFilters();
-      } catch (err) {
-        statusEl.innerHTML = `⚠️ Gagal memuat langsung (pastikan akses Google Sheet <b>Anyone with the link can view</b> atau gunakan tombol <b>Upload CSV</b>).`;
-        console.error(err);
-      }
     }
 
     function handleCSVUpload(event) {
@@ -647,6 +685,11 @@
       applyFilters();
     }
 
+    function quickMethodFilter(method) {
+      document.getElementById("methodFilter").value = method;
+      applyFilters();
+    }
+
     function quickStatusFilter(status) {
       const sel = document.getElementById("statusFilter");
       sel.value = sel.value === status ? "ALL" : status;
@@ -661,7 +704,6 @@
       const statusFilter = document.getElementById("statusFilter").value;
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
 
-      // Subtitle
       const sub = document.getElementById("periodSubtitle");
       if (startDate || endDate) {
         sub.textContent = `Periode: ${startDate || "Awal"} s/d ${endDate || "Sekarang"} (Basis: ${basis.replace("_", " ")})`;
@@ -669,7 +711,6 @@
         sub.textContent = "Menampilkan semua periode data dari Google Sheets (DATA_BOOKING)";
       }
 
-      // Filter tanggal dulu untuk menghitung ringkasan status & metode secara akurat
       const dateFiltered = rawData.filter(item => {
         const d = basis === "waktu_pesan" ? parseDateOnly(item.waktu_pesan) : item[basis];
         if (startDate && (!d || d < startDate)) return false;
@@ -713,8 +754,6 @@
           statuses[r.status_norm].count++;
           statuses[r.status_norm].sum += r.total_bayar;
         }
-
-        // Cancelled tidak dihitung dalam total nominal pendapatan & metode pembayaran
         if (r.status_norm !== "CANCELLED") {
           validTotal += r.total_bayar;
           validCount++;
@@ -822,8 +861,7 @@
       a.click();
     }
 
-    // Load otomatis saat halaman dibuka
-    fetchSheetData();
+    loadData();
   </script>
 </body>
 </html>
