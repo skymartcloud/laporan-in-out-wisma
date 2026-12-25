@@ -321,6 +321,7 @@
     .b-cancelled { background: #fee2e2; color: #b91c1c; }
     .b-other { background: #e2e8f0; color: #475569; }
     .b-saved { background: #dcfce7; color: #15803d; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+    .b-prorata { background: #fef3c7; color: #92400e; font-size: 0.68rem; padding: 1px 5px; border-radius: 4px; font-weight: 700; margin-left: 4px; }
 
     .method-pill {
       font-size: 0.75rem;
@@ -435,6 +436,7 @@
           <div class="field">
             <label for="dateBasis">Basis Filter Tanggal</label>
             <select id="dateBasis" onchange="applyFilters()">
+              <option value="prorata">Prorata Malam (Tutup Buku Lintas Periode)</option>
               <option value="tgl_checkin">Tanggal Check-In</option>
               <option value="tgl_checkout">Tanggal Check-Out</option>
               <option value="waktu_pesan">Waktu Pesan</option>
@@ -737,7 +739,7 @@
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby7c7D8IjPeSgBtFvG3nu7gqR9TRg8V3syQNThGItSsukeym4YPDMFLIeP3dlNrOq3fCg/exec";
     const REQUIRED_PIN = "2486";
-    const AUTO_SYNC_MS = 30000; // 30 detik lintas komputer
+    const AUTO_SYNC_MS = 30000;
 
     let rawData = [];
     let filteredData = [];
@@ -962,7 +964,23 @@
       reader.readAsText(file);
     }
 
-    /* ================= TAB 1: LAPORAN TAMU INAP ================= */
+    /* ================= PRORATA & FILTER LAPORAN TAMU INAP ================= */
+    function countOverlapNights(checkinStr, checkoutStr, startFilter, endFilter) {
+      const ci = new Date(checkinStr + "T00:00:00");
+      const co = new Date(checkoutStr + "T00:00:00");
+      if (isNaN(ci) || isNaN(co) || co <= ci) return 0;
+
+      const rangeStart = startFilter ? new Date(startFilter + "T00:00:00") : ci;
+      const rangeEnd = endFilter ? new Date(endFilter + "T00:00:00") : new Date(co.getTime() - 86400000);
+
+      const lastNight = new Date(co.getTime() - 86400000);
+      const effStart = ci > rangeStart ? ci : rangeStart;
+      const effEnd = lastNight < rangeEnd ? lastNight : rangeEnd;
+
+      if (effEnd < effStart) return 0;
+      return Math.floor((effEnd - effStart) / 86400000) + 1;
+    }
+
     function setPreset(type, btn) {
       document.querySelectorAll("#tab-inap .preset-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
@@ -995,12 +1013,28 @@
       const statusFilter = document.getElementById("statusFilter").value;
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
 
-      const dateFiltered = rawData.filter(item => {
+      const dateFiltered = rawData.map(item => {
+        const totalMalam = item.malam > 0 ? item.malam : 1;
+
+        if (basis === "prorata" && (startDate || endDate)) {
+          const malamPeriode = countOverlapNights(item.tgl_checkin, item.tgl_checkout, startDate, endDate);
+          if (malamPeriode <= 0) return null;
+          const isProrata = malamPeriode < totalMalam;
+          return {
+            ...item,
+            malam: malamPeriode,
+            malam_asli: totalMalam,
+            total_bayar: Math.round((item.total_bayar / totalMalam) * malamPeriode),
+            total_bayar_asli: item.total_bayar,
+            is_prorata: isProrata
+          };
+        }
+
         const d = basis === "waktu_pesan" ? parseDateOnly(item.waktu_pesan) : item[basis];
-        if (startDate && (!d || d < startDate)) return false;
-        if (endDate && (!d || d > endDate)) return false;
-        return true;
-      });
+        if (startDate && (!d || d < startDate)) return null;
+        if (endDate && (!d || d > endDate)) return null;
+        return { ...item, malam_asli: totalMalam, total_bayar_asli: item.total_bayar, is_prorata: false };
+      }).filter(Boolean);
 
       filteredData = dateFiltered.filter(item => {
         if (methodFilter !== "ALL" && item.metode_norm !== methodFilter) return false;
@@ -1019,6 +1053,14 @@
         if (methodFilter !== "ALL" && out.sumber_dana_kode !== methodFilter) return false;
         return true;
       });
+
+      const sub = document.getElementById("periodSubtitle");
+      if (startDate || endDate) {
+        const modeLabel = basis === "prorata" ? "Prorata Malam" : basis;
+        sub.textContent = `Periode ${startDate || "awal"} s/d ${endDate || "akhir"} • Mode: ${modeLabel}`;
+      } else {
+        sub.textContent = "Menampilkan seluruh data (sinkronisasi terpusat lintas komputer via Google Sheets)";
+      }
 
       updateSummary(filteredData, matchingOutcomes);
       renderTable(filteredData);
@@ -1128,8 +1170,14 @@
           <td style="white-space:nowrap;">${r.nomor_kamar} <span style="color:var(--muted); font-size:0.78rem;">(${r.nama_kamar})</span></td>
           <td style="white-space:nowrap;">${r.tgl_checkin}</td>
           <td style="white-space:nowrap;">${r.tgl_checkout}</td>
-          <td class="text-center"><strong>${r.malam}</strong></td>
-          <td class="text-right" style="white-space:nowrap; font-weight:700;">${formatRupiah(r.total_bayar)}</td>
+          <td class="text-center" style="white-space:nowrap;">
+            <strong>${r.malam}</strong>
+            ${r.is_prorata ? `<span class="b-prorata" title="Total asli ${r.malam_asli} malam">/${r.malam_asli}</span>` : ""}
+          </td>
+          <td class="text-right" style="white-space:nowrap; font-weight:700;">
+            ${formatRupiah(r.total_bayar)}
+            ${r.is_prorata ? `<div style="font-size:0.7rem; color:var(--muted); font-weight:500;">Asli: ${formatRupiah(r.total_bayar_asli)}</div>` : ""}
+          </td>
           <td><span class="method-pill">${getMethodLabel(r.metode_norm)}</span></td>
           <td>${getStatusBadge(r.status_norm)}</td>
           <td>${r.kasir}</td>
@@ -1139,10 +1187,10 @@
 
     function exportFilteredCSV() {
       if (filteredData.length === 0) return alert("Tidak ada data untuk di-export.");
-      const header = ["No", "Waktu Pesan", "Kode Pesanan", "Nama Tamu", "No Kamar", "Nama Kamar", "Check-In", "Check-Out", "Malam", "Total Bayar", "Metode Pembayaran", "Status", "Kasir"];
+      const header = ["No", "Waktu Pesan", "Kode Pesanan", "Nama Tamu", "No Kamar", "Nama Kamar", "Check-In", "Check-Out", "Malam Periode", "Malam Asli", "Total Bayar Periode", "Total Bayar Asli", "Metode Pembayaran", "Status", "Kasir"];
       const lines = [header.join(",")];
       filteredData.forEach((r, i) => {
-        lines.push([i + 1, `"${r.waktu_pesan}"`, `"${r.kode_pesanan}"`, `"${r.nama_tamu.replace(/"/g, '""')}"`, `"${r.nomor_kamar}"`, `"${r.nama_kamar}"`, r.tgl_checkin, r.tgl_checkout, r.malam, r.total_bayar, `"${getMethodLabel(r.metode_norm)}"`, `"${r.status_norm}"`, `"${r.kasir}"`].join(","));
+        lines.push([i + 1, `"${r.waktu_pesan}"`, `"${r.kode_pesanan}"`, `"${r.nama_tamu.replace(/"/g, '""')}"`, `"${r.nomor_kamar}"`, `"${r.nama_kamar}"`, r.tgl_checkin, r.tgl_checkout, r.malam, r.malam_asli, r.total_bayar, r.total_bayar_asli, `"${getMethodLabel(r.metode_norm)}"`, `"${r.status_norm}"`, `"${r.kasir}"`].join(","));
       });
       downloadBlob(lines.join("\n"), `laporan-tamu-wisma-${toYMD(new Date())}.csv`);
     }
