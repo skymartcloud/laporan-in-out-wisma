@@ -269,182 +269,8 @@
                         <span>Metode Kas Masuk (Aktif):</span>
                         <span id="recMethodsSummary" class="font-medium text-slate-700 text-right">-</span>
                     </div>
-                </div>
-            </div>
-
-            <!-- Breakdown 4 Akun Pembayaran: Cash Wisma, DANA, GoPay, BSI -->
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 print-shadow-none">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                    <div>
-                        <h3 class="font-semibold text-slate-800 flex items-center gap-2">
-                            <i data-lucide="landmark" class="w-4 h-4 text-emerald-600"></i>
-                            Rincian Uang per Kode Akun (Cash Wisma, DANA, GoPay, BSI)
-                        </h3>
-                        <p class="text-xs text-slate-500">Uang masuk (Booking Detail aktif) dikurangi pengeluaran pada masing-masing akun</p>
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="accountBreakdownCards">
-                    <!-- Diisi via JS -->
-                </div>
-            </div>
-
-            <!-- Tabel Rincian Tutup Buku dengan Filter Tab -->
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden print-shadow-none">
-                <div class="px-5 py-4 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50/60">
-                    <div>
-                        <h3 class="font-semibold text-slate-800">Rincian Transaksi Tutup Buku Periode Terpilih</h3>
-                        <p class="text-xs text-slate-500">Pisah otomatis antara Masuk Hitungan, Kolom Booking, dan Cancelled</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5 no-print" id="bucketFilterTabs">
-                        <button data-bucket="ALL" class="bucket-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white cursor-pointer">
-                            Semua (<span id="cntAll">0</span>)
-                        </button>
-                        <button data-bucket="REALIZED" class="bucket-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
-                            Masuk Hitungan (<span id="cntRealized">0</span>)
-                        </button>
-                        <button data-bucket="BOOKING" class="bucket-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 cursor-pointer">
-                            Kolom Booking (<span id="cntBooking">0</span>)
-                        </button>
-                        <button data-bucket="CANCELLED" class="bucket-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 cursor-pointer">
-                            Cancelled (<span id="cntCancelled">0</span>)
-                        </button>
-                    </div>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-left">
-                        <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
-                            <tr>
-                                <th class="px-4 py-3">Tanggal Booking</th>
-                                <th class="px-4 py-3">Masa Inap (Check-in - Check-out)</th>
-                                <th class="px-4 py-3">Tamu & Kamar</th>
-                                <th class="px-4 py-3">Kategori Tutup Buku</th>
-                                <th class="px-4 py-3 text-right">Nominal (Rp)</th>
-                                <th class="px-4 py-3">Catatan Aturan</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tutupBukuTableBody" class="divide-y divide-slate-100"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB BARU: PENGELUARAN (Sub-tab: Input Pengeluaran & History Pengeluaran) -->
-        <section id="tab-pengeluaran" class="tab-content hidden space-y-6">
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
-                <div>
-                    <h2 class="text-xl font-bold text-slate-900">Manajemen Pengeluaran Wisma</h2>
-                    <p class="text-sm text-slate-500">Catat belanja operasional dan pantau rekap pembelian barang per item.</p>
-                </div>
-                <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
-                    <button type="button" data-subtab="input" class="exp-subtab-btn active px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm cursor-pointer transition">
-                        <i data-lucide="plus-circle" class="w-4 h-4 inline mr-1 -mt-0.5 text-emerald-600"></i> Input Pengeluaran
-                    </button>
-                    <button type="button" data-subtab="history" class="exp-subtab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 cursor-pointer transition">
-                        <i data-lucide="history" class="w-4 h-4 inline mr-1 -mt-0.5"></i> History Pengeluaran
-                    </button>
-                </div>
-            </div>
-
-            <!-- Sub-tab 1: Input Pengeluaran -->
-            <div id="exp-subtab-input" class="exp-subtab-content bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6 print-shadow-none">
-                <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
-                    <i data-lucide="file-plus-2" class="w-5 h-5 text-emerald-600"></i>
-                    Form Input Pengeluaran Baru
-                </h3>
-                <form id="expenseForm" class="space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Tanggal *</label>
-                            <input type="date" name="tanggal" id="expTanggal" required value="2026-12-23" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                        </div>
-                        <div class="sm:col-span-2 lg:col-span-2">
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pengeluaran / Barang *</label>
-                            <input type="text" name="nama" id="expNama" required placeholder="Contoh: Selimut, Sabun Mandi, Token Listrik..." list="expenseItemSuggestions" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                            <datalist id="expenseItemSuggestions"></datalist>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Quantity (Qty) *</label>
-                            <input type="number" name="qty" id="expQty" required min="1" step="1" value="1" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Satuan (Rp) *</label>
-                            <input type="number" name="hargaSatuan" id="expHargaSatuan" required min="0" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Total (Otomatis)</label>
-                            <input type="text" id="expTotalDisplay" readonly value="Rp 0" class="w-full border border-emerald-200 bg-emerald-50 text-emerald-800 font-bold rounded-lg px-3 py-2.5 text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Sumber Pengeluaran *</label>
-                            <select name="sumber" id="expSumber" required class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                                <option value="Cash Wisma">Cash Wisma (Resepsionis)</option>
-                                <option value="DANA">DANA</option>
-                                <option value="GoPay">GoPay</option>
-                                <option value="BSI">BSI</option>
-                            </select>
-                        </div>
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Satuan (Opsional)</label>
-                            <input type="text" name="satuan" id="expSatuan" value="pcs" placeholder="pcs / liter / paket / kali" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                        </div>
-                    </div>
-                    <div class="flex justify-end gap-2 pt-4 border-t border-slate-100">
-                        <button type="reset" onclick="setTimeout(updateExpenseTotalPreview, 0)" class="px-4 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">Reset</button>
-                        <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer">
-                            <i data-lucide="save" class="w-4 h-4"></i> Simpan Pengeluaran
-                        </button>
-                    </div>
-                </form>
-            </div>
-
-            <!-- Sub-tab 2: History Pengeluaran & Summary Pembelian Barang -->
-            <div id="exp-subtab-history" class="exp-subtab-content hidden space-y-6">
-                <!-- Summary Pembelian Barang -->
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 print-shadow-none">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                        <div>
-                            <h3 class="font-bold text-slate-800 flex items-center gap-2">
-                                <i data-lucide="package-check" class="w-5 h-5 text-emerald-600"></i>
-                                Summary Pembelian Barang
-                            </h3>
-                            <p class="text-xs text-slate-500">Rekap otomatis berapa kali barang dibeli, total quantity, dan total harga pembelian</p>
-                        </div>
-                        <span id="expGrandTotalBadge" class="inline-flex items-center px-3 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                            Total Pengeluaran: Rp 0
-                        </span>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="expenseSummaryCards">
-                        <!-- Diisi via JS -->
-                    </div>
-                </div>
-
-                <!-- Tabel Riwayat Pengeluaran -->
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden print-shadow-none">
-                    <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/60">
-                        <h3 class="font-semibold text-slate-800">Riwayat Transaksi Pengeluaran</h3>
-                        <select id="expFilterSource" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white no-print">
-                            <option value="">Semua Sumber Dana</option>
-                            <option value="Cash Wisma">Cash Wisma</option>
-                            <option value="DANA">DANA</option>
-                            <option value="GoPay">GoPay</option>
-                            <option value="BSI">BSI</option>
-                        </select>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left">
-                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
-                                <tr>
-                                    <th class="px-4 py-3">Tanggal</th>
-                                    <th class="px-4 py-3">Nama Pengeluaran</th>
-                                    <th class="px-4 py-3 text-center">Qty</th>
-                                    <th class="px-4 py-3 text-right">Harga Satuan</th>
-                                    <th class="px-4 py-3 text-right">Harga Total</th>
-                                    <th class="px-4 py-3">Sumber Dana</th>
-                                    <th class="px-4 py-3 text-center no-print">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="expenseHistoryBody" class="divide-y divide-slate-100"></tbody>
-                        </table>
+                    <div id="recMethodBreakdownList" class="grid grid-cols-2 gap-2 pt-2 text-xs">
+                        <!-- Diisi via JS: Cash Wisma, DANA, GoPay, BSI -->
                     </div>
                 </div>
             </div>
@@ -874,52 +700,57 @@
         }
 
         function classifyBookingForPeriod(b, period) {
-            const statusNorm = (b.status || '').trim().toLowerCase();
+            const statusNorm = (b.status || '').trim().toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ');
             const isCancelled = statusNorm === 'cancelled' || statusNorm === 'cancel' || statusNorm === 'batal';
+            const isRealizedStatus = statusNorm === 'check in' || statusNorm === 'checked in' || statusNorm === 'check out' || statusNorm === 'checked out';
+            const isBookingStatus = ['confirmed', 'waiting for confirmation', 'waiting for payment', 'booking', 'pending'].includes(statusNorm);
+
+            // Tarik tanggal berdasarkan masa inap: tgl_checkin atau tgl_checkout yang berada di rentang periode
             const checkInInPeriod = isDateInPeriod(b.checkIn, period);
+            const checkOutInPeriod = isDateInPeriod(b.checkOut, period);
+            const stayInPeriod = checkInInPeriod || checkOutInPeriod;
             const bookedInPeriod = isDateInPeriod(b.tglBooking, period);
             const checkInDateObj = parseBookingDateTime(b.checkIn);
-            const isFutureBookingStatus = ['booking', 'confirmed', 'pending'].includes(statusNorm);
 
             if (isCancelled) {
-                if (checkInInPeriod || bookedInPeriod) {
+                if (stayInPeriod || bookedInPeriod) {
                     return {
                         bucket: 'CANCELLED',
                         label: 'Cancelled (Terpisah)',
                         badgeClass: 'bg-rose-100 text-rose-800 border border-rose-200',
-                        reason: 'Status Cancelled: nominal tetap tercatat, tidak masuk hitungan pendapatan bersih.'
+                        reason: `Status CANCELLED: nominal total_bayar tetap tercatat, tidak masuk hitungan.`
                     };
                 }
                 return null;
             }
 
-            // Aturan utama: hanya masa inap (checkIn) di periode aktif & bukan booking masa depan yang masuk hitungan
-            if (checkInInPeriod && !isFutureBookingStatus) {
+            // Yang boleh masuk hitungan pendapatan tutup buku HANYA CHECK IN dan CHECK OUT
+            if (stayInPeriod && isRealizedStatus) {
                 return {
                     bucket: 'REALIZED',
                     label: 'Masuk Hitungan',
                     badgeClass: 'bg-emerald-100 text-emerald-800 border border-emerald-200',
-                    reason: `Masa inap (${b.checkIn}) masuk periode & status aktif (${b.status}).`
+                    reason: `Masa inap (${b.checkIn} s/d ${b.checkOut}) masuk periode & status ${b.status}.`
                 };
             }
 
-            // Jika check-in di periode aktif tapi status masih Confirmed/Booking, tetap tampilkan di Kolom Booking agar tidak mencampur pendapatan terealisasi
-            if (checkInInPeriod && isFutureBookingStatus) {
+            // Status CONFIRMED / WAITING FOR CONFIRMATION / WAITING FOR PAYMENT masuk ke Kolom Booking
+            if ((stayInPeriod || bookedInPeriod) && isBookingStatus) {
                 return {
                     bucket: 'BOOKING',
                     label: 'Kolom Booking',
                     badgeClass: 'bg-amber-100 text-amber-800 border border-amber-200',
-                    reason: `Status ${b.status} (belum check-in/lunas), masuk Kolom Booking.`
+                    reason: `Status ${b.status} dipisahkan ke Kolom Booking.`
                 };
             }
 
-            // Contoh pengguna: pesan 15 Des untuk inap 30 Des -> tidak masuk hitungan 15-24, masuk Kolom Booking
+            // Pesan di periode ini untuk masa inap di periode berikutnya
             if (bookedInPeriod && checkInDateObj && checkInDateObj > period.end) {
                 return {
                     bucket: 'BOOKING',
                     label: 'Kolom Booking',
                     badgeClass: 'bg-amber-100 text-amber-800 border border-amber-200',
-                    reason: `Pesan ${b.tglBooking.slice(0, 10)}, inap ${b.checkIn} (di luar periode) -> masuk Kolom Booking.`
+                    reason: `Pesan ${(b.tglBooking || '').slice(0, 10)}, inap ${b.checkIn} (di luar periode) -> masuk Kolom Booking.`
                 };
             }
 
@@ -1114,109 +945,22 @@
             document.getElementById('recCancelled').textContent = formatRp(sumCancelled);
 
             const methodTotals = {};
+            ACCOUNT_CODES.forEach(acc => { methodTotals[acc] = 0; });
             realized.forEach(x => {
                 const m = normalizeAccountCode(x.booking.metodeBayar);
-                methodTotals[m] = (methodTotals[m] || 0) + (x.booking.dibayar || 0);
+                // Gunakan total_bayar (b.total) untuk rekonsiliasi tutup buku
+                methodTotals[m] = (methodTotals[m] || 0) + (x.booking.total || 0);
             });
             const mSummary = Object.entries(methodTotals).map(([k, v]) => `${k}: ${formatRp(v)}`).join(' • ');
             document.getElementById('recMethodsSummary').textContent = mSummary || 'Belum ada kas masuk';
 
-            // Render 4 Kartu Kode Akun: Cash Wisma, DANA, GoPay, BSI
-            const expInPeriod = expenses.filter(e => isDateInPeriod(e.tanggal, period));
-            const accountMeta = {
-                'Cash Wisma': { color: 'emerald', icon: 'banknote', desc: 'Resepsionis Wisma' },
-                'DANA': { color: 'blue', icon: 'smartphone', desc: 'E-Wallet DANA' },
-                'GoPay': { color: 'cyan', icon: 'wallet-cards', desc: 'E-Wallet GoPay' },
-                'BSI': { color: 'amber', icon: 'landmark', desc: 'Bank Syariah Indonesia' }
-            };
-            document.getElementById('accountBreakdownCards').innerHTML = ACCOUNT_CODES.map(acc => {
-                const masuk = realized
-                    .filter(x => normalizeAccountCode(x.booking.metodeBayar) === acc)
-                    .reduce((s, x) => s + (x.booking.dibayar || 0), 0);
-                const keluar = expInPeriod
-                    .filter(e => e.sumber === acc)
-                    .reduce((s, e) => s + (e.total || 0), 0);
-                const saldo = masuk - keluar;
-                const meta = accountMeta[acc];
-                return `
-                    <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="font-bold text-slate-900 text-sm">${acc}</p>
-                                <p class="text-[11px] text-slate-500">${meta.desc}</p>
-                            </div>
-                            <div class="p-2 rounded-lg bg-${meta.color}-100 text-${meta.color}-700">
-                                <i data-lucide="${meta.icon}" class="w-4 h-4"></i>
-                            </div>
-                        </div>
-                        <div class="space-y-1 text-xs pt-2 border-t border-slate-200/80">
-                            <div class="flex justify-between"><span class="text-slate-500">Uang Masuk</span><span class="font-semibold text-emerald-700">+${formatRp(masuk)}</span></div>
-                            <div class="flex justify-between"><span class="text-slate-500">Pengeluaran</span><span class="font-semibold text-rose-600">-${formatRp(keluar)}</span></div>
-                            <div class="flex justify-between pt-1 border-t border-dashed border-slate-300"><span class="font-semibold text-slate-700">Saldo Bersih</span><span class="font-bold ${saldo >= 0 ? 'text-slate-900' : 'text-rose-700'}">${formatRp(saldo)}</span></div>
-                        </div>
+            const recListEl = document.getElementById('recMethodBreakdownList');
+            if (recListEl) {
+                recListEl.innerHTML = ACCOUNT_CODES.map(acc => `
+                    <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                        <span class="text-slate-600 font-medium">${acc === 'Cash Wisma' ? 'Resepsionis / Cash' : acc}</span>
+                        <span class="font-bold text-slate-900">${formatRp(methodTotals[acc] || 0)}</span>
                     </div>
-                `;
-            }).join('');
-
-            // Bucket counts
-            document.getElementById('cntAll').textContent = classified.length;
-            document.getElementById('cntRealized').textContent = realized.length;
-            document.getElementById('cntBooking').textContent = bookingCol.length;
-            document.getElementById('cntCancelled').textContent = cancelledCol.length;
-
-            // Chart perbandingan harian dalam periode
-            const periodDays = getPeriodDatesArray(period);
-            const seriesRealized = periodDays.map(d =>
-                realized.filter(x => x.booking.checkIn === d).reduce((s, x) => s + (x.booking.total || 0), 0)
-            );
-            const seriesBooking = periodDays.map(d =>
-                bookingCol.filter(x => (x.booking.tglBooking || '').slice(0, 10) === d || x.booking.checkIn === d)
-                    .reduce((s, x) => s + (x.booking.total || 0), 0)
-            );
-            const seriesCancelled = periodDays.map(d =>
-                cancelledCol.filter(x => (x.booking.tglBooking || '').slice(0, 10) === d || x.booking.checkIn === d)
-                    .reduce((s, x) => s + (x.booking.total || 0), 0)
-            );
-
-            if (charts.periodComparison) charts.periodComparison.destroy();
-            charts.periodComparison = new Chart(document.getElementById('periodComparisonChart'), {
-                type: 'bar',
-                data: {
-                    labels: periodDays.map(d => d.slice(5)),
-                    datasets: [
-                        { label: 'Masuk Hitungan (Rp)', data: seriesRealized, backgroundColor: '#059669', borderRadius: 4 },
-                        { label: 'Kolom Booking (Rp)', data: seriesBooking, backgroundColor: '#f59e0b', borderRadius: 4 },
-                        { label: 'Cancelled (Rp)', data: seriesCancelled, backgroundColor: '#e11d48', borderRadius: 4 }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: { y: { beginAtZero: true } }
-                }
-            });
-
-            // Filter tabel berdasarkan bucket aktif
-            const rowsToRender = currentBucketFilter === 'ALL'
-                ? classified
-                : classified.filter(x => x.bucket === currentBucketFilter);
-
-            const tbody = document.getElementById('tutupBukuTableBody');
-            if (rowsToRender.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Tidak ada transaksi pada kategori/periode ini.</td></tr>`;
-            } else {
-                tbody.innerHTML = rowsToRender.map(({ booking: b, label, badgeClass, reason }) => `
-                    <tr class="hover:bg-slate-50">
-                        <td class="px-4 py-3 text-xs font-mono text-slate-700">${b.tglBooking || '-'}</td>
-                        <td class="px-4 py-3 text-xs text-slate-700">${b.checkIn} s/d ${b.checkOut} <span class="text-slate-400">(${b.malam} mlm)</span></td>
-                        <td class="px-4 py-3">
-                            <p class="font-semibold text-slate-900">${b.namaTamu}</p>
-                            <p class="text-xs text-slate-500">${b.tipeKamar} • ${b.status}</p>
-                        </td>
-                        <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badgeClass}">${label}</span></td>
-                        <td class="px-4 py-3 text-right font-bold text-slate-900">${formatRp(b.total)}</td>
-                        <td class="px-4 py-3 text-xs text-slate-600 max-w-xs">${reason}</td>
-                    </tr>
                 `).join('');
             }
 
