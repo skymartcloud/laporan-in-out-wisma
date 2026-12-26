@@ -36,6 +36,70 @@
       padding: 20px;
     }
 
+    /* Welcome Screen */
+    .welcome-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 11000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        linear-gradient(rgba(8, 13, 24, 0.62), rgba(8, 13, 24, 0.76)),
+        url("night.jpg") center / cover no-repeat;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .welcome-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .welcome-card {
+      width: 100%;
+      max-width: 560px;
+      background: rgba(15, 23, 42, 0.74);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 36px 28px;
+      text-align: center;
+      color: #f8fafc;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .welcome-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      line-height: 1.35;
+      margin-bottom: 24px;
+      text-transform: uppercase;
+    }
+    .welcome-enter-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 34px;
+      border-radius: 9px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(15, 118, 110, 0.4);
+      margin-bottom: 22px;
+    }
+    .welcome-enter-btn:hover { background: var(--primary-hover); }
+    .welcome-meta {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      padding-top: 14px;
+    }
+
     .container { max-width: 1360px; margin: 0 auto; }
 
     /* Header */
@@ -400,6 +464,15 @@
   </style>
 </head>
 <body>
+  <!-- Welcome Box -->
+  <div class="welcome-screen" id="welcomeScreen">
+    <div class="welcome-card">
+      <div class="welcome-title">WELCOME TO WISMA BRASTAGI FLAMBOYAN CASHIER REPORT</div>
+      <button type="button" class="welcome-enter-btn" onclick="enterReport()">MASUK</button>
+      <div class="welcome-meta">Created by : John Priestley | @December 2026 | More info : 081396463597</div>
+    </div>
+  </div>
+
   <div class="container">
     <!-- Header -->
     <div class="header">
@@ -737,6 +810,11 @@
   <div class="toast-center" id="centerToast">✅ Berhasil membuat pengeluaran</div>
 
   <script>
+    function enterReport() {
+      const el = document.getElementById("welcomeScreen");
+      if (el) el.classList.add("hidden");
+    }
+
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby7c7D8IjPeSgBtFvG3nu7gqR9TRg8V3syQNThGItSsukeym4YPDMFLIeP3dlNrOq3fCg/exec";
     const REQUIRED_PIN = "2486";
     const AUTO_SYNC_MS = 30000;
